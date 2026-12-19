@@ -37,23 +37,24 @@ services:
     restart: unless-stopped
     volumes:
       - stem-site:/site:ro
-    configs:
-      - source: site
-        target: /etc/nginx/conf.d/default.conf
+    entrypoint: ["/bin/sh","-c"]
+    command:
+      - |
+        cat > /etc/nginx/conf.d/default.conf <<'CONF'
+        server {
+          listen 80;
+          root /site/repo/web;
+          index index.html;
+          location = /sw.js { add_header Cache-Control "no-cache"; }
+          location ~* \.(html|webmanifest)$$ { add_header Cache-Control "no-cache"; }
+          location ~* \.(js|css|woff2|png|jpg|mp4)$$ { add_header Cache-Control "public, max-age=86400"; }
+          location = /madani-stem-lab.apk { default_type application/vnd.android.package-archive; }
+          location /.well-known/ { default_type application/json; }
+        }
+        CONF
+        until [ -f /site/repo/web/index.html ]; do sleep 3; done
+        exec nginx -g 'daemon off;'
     networks: [default, web]
-configs:
-  site:
-    content: |
-      server {
-        listen 80;
-        root /site/repo/web;
-        index index.html;
-        location = /sw.js { add_header Cache-Control "no-cache"; }
-        location ~* \.(html|webmanifest)$ { add_header Cache-Control "no-cache"; }
-        location ~* \.(js|css|woff2|png|jpg|mp4)$ { add_header Cache-Control "public, max-age=86400"; }
-        location = /madani-stem-lab.apk { default_type application/vnd.android.package-archive; }
-        location /.well-known/ { default_type application/json; }
-      }
 volumes:
   stem-site:
 networks:
