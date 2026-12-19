@@ -82,6 +82,11 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 <aside id="inset" aria-live="polite"><h3 id="insetH"></h3><canvas id="insetC" width="440" height="280"></canvas><div class="big" id="insetBig"></div><div class="sm" id="insetSm"></div></aside>
 
 <style>
+#ss{position:fixed;top:62px;left:50%;transform:translateX(-50%);display:none;gap:6px;flex-wrap:wrap;justify-content:center;z-index:5;max-width:94vw}
+#ss .g{display:flex;gap:3px;background:#ffffff1f;border:2px solid #ffffff33;border-radius:999px;padding:3px}
+#ss button{font:700 13px 'Baloo Da 2',sans-serif;color:#fff;background:none;border:0;border-radius:999px;padding:4px 11px;cursor:pointer;white-space:nowrap}
+#ss button.on{background:#ffc531;color:#1d1a4a}
+@media(max-width:600px){#ss{top:56px}#ss button{font-size:12px;padding:3px 8px}}
 #slider{position:fixed;left:50%;bottom:calc(var(--capH,80px) + 18px);transform:translateX(-50%);width:min(560px,86vw);background:#ffffff1a;border:2px solid #ffffff33;border-radius:999px;padding:8px 18px;display:none;align-items:center;gap:12px;z-index:4}
 #slider svg{width:30px;height:30px;flex:none}
 #rng{flex:1;-webkit-appearance:none;appearance:none;height:14px;border-radius:9px;background:linear-gradient(90deg,#1b2a6b,#ff9a5c 22%,#ffd84d 50%,#ff9a5c 76%,#1b2a6b)}
@@ -89,7 +94,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 #rng::-moz-range-thumb{width:32px;height:32px;border-radius:50%;background:var(--sun);border:4px solid var(--cream)}
 
 </style>
-<div id="slider"><svg id="sL" viewBox="0 0 24 24"></svg><input type="range" id="rng" min="0" max="1000" value="500" aria-label="Slider"><svg id="sR" viewBox="0 0 24 24"></svg></div>
+<div id="ss"></div><div id="slider"><svg id="sL" viewBox="0 0 24 24"></svg><input type="range" id="rng" min="0" max="1000" value="500" aria-label="Slider"><svg id="sR" viewBox="0 0 24 24"></svg></div>
 
 <style>
 #cap{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);width:min(700px,calc(100vw - 20px));background:#fff8e8f2;color:var(--ink);border-radius:22px;padding:8px 8px 8px 64px;box-shadow:0 5px 0 #00000055;z-index:6;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;grid-template-rows:auto auto;column-gap:6px;row-gap:2px;align-items:center;transition:width .25s}
@@ -321,8 +326,33 @@ function updRocket(dt,t){const tp=rk.tgt?rk.tgt.getWorldPosition(_a):null;
  rocket.userData.fl.scale.setScalar((rk.mode==='fly'?1.6:.9)+Math.sin(t*30)*.15);
  const arr=trailG.attributes.position.array;const tail=rocket.localToWorld(new THREE.Vector3(0,-.6,0));arr[trI*3]=tail.x+(Math.random()-.5)*.15;arr[trI*3+1]=tail.y+(Math.random()-.5)*.15;arr[trI*3+2]=tail.z+(Math.random()-.5)*.15;trI=(trI+1)%TRN;trailG.attributes.position.needsUpdate=true}
 let speed1=1, focus1=null;
-function focusPlanet(m){focus1=m;rocketTo(m);const p=m.userData.p;showFact(p);}
-const L1home=()=>{focus1=null;flyTo(portrait()?new THREE.Vector3(0,60,70):new THREE.Vector3(0,26,46),new THREE.Vector3(0,0,0))};
+function focusPlanet(m){if(ssGeo){ssGeo=false;ssClear();orbRings.forEach(r=>r.visible=true);L1.position.set(0,0,0)}focus1=m;ssBar();rocketTo(m);const p=m.userData.p;showFact(p);}
+
+/* ---- solar system options: speed, paths, view, centre ---- */
+let ssTrail=false,ssGeo=false,ssView='tilt';
+const TRL=420,ssTr=PL.map(p=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(TRL*3),3));const c=new THREE.Color(p.k==='earth'?0x5fb8ff:p.k==='mars'?0xff7a4a:p.k==='venus'?0xffd27a:0xc9c2ff);
+ const ln=new THREE.Line(g,new THREE.LineBasicMaterial({color:c,transparent:true,opacity:.85}));ln.frustumCulled=false;ln.visible=false;scene.add(ln);return {ln,g,n:0}});
+const sunTr=(()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(TRL*3),3));const ln=new THREE.Line(g,new THREE.LineBasicMaterial({color:0xffd84d,transparent:true,opacity:.9}));ln.frustumCulled=false;ln.visible=false;scene.add(ln);return {ln,g,n:0}})();
+let ssAcc=0;
+function ssClear(){[...ssTr,sunTr].forEach(t=>{t.n=0;t.g.setDrawRange(0,0)})}
+function ssPush(t,v){const a=t.g.attributes.position.array;if(t.n<TRL){a.set([v.x,v.y+.02,v.z],t.n*3);t.n++}else{a.copyWithin(0,3);a.set([v.x,v.y+.02,v.z],(TRL-1)*3)}t.g.setDrawRange(0,t.n);t.g.attributes.position.needsUpdate=true}
+const orbRings=[];L1.children.forEach(c=>{if(c.geometry&&c.geometry.type==='RingGeometry')orbRings.push(c)});
+function ssUpdate(dt){
+ if(ssGeo){const e=PL[2].mesh.getWorldPosition(new THREE.Vector3()).sub(L1.position);L1.position.copy(e).negate()}else L1.position.set(0,0,0);
+ const vis=ssTrail&&LI===0;ssTr.forEach((t,i)=>t.ln.visible=vis&&!(ssGeo&&i===2));sunTr.ln.visible=vis&&ssGeo;
+ if(!vis||!playing)return;ssAcc+=dt;if(ssAcc<.03)return;ssAcc=0;
+ PL.forEach((p,i)=>{if(!(ssGeo&&i===2))ssPush(ssTr[i],p.mesh.getWorldPosition(new THREE.Vector3()))});if(ssGeo)ssPush(sunTr,sun1.getWorldPosition(new THREE.Vector3()))}
+function ssSet(o){if('sp' in o)speed1=o.sp;if('tr' in o){ssTrail=o.tr;ssClear()}if('geo' in o&&o.geo!==ssGeo){ssGeo=o.geo;ssClear();orbRings.forEach(r=>r.visible=!ssGeo);focus1=null;if(LI===0){ssView=ssView||'tilt';ssCam()}}
+ if('view' in o){ssView=o.view;ssCam()}ssBar()}
+function ssCam(){focus1=null;const t=new THREE.Vector3(0,0,0);const far=ssGeo?1.25:1;
+ if(ssView==='top')flyTo(new THREE.Vector3(0,(portrait()?95:62)*far,.01),t);else if(ssView==='side')flyTo(new THREE.Vector3(0,3,(portrait()?92:56)*far),t);else flyTo(portrait()?new THREE.Vector3(0,60*far,70*far):new THREE.Vector3(0,26*far,46*far),t)}
+function ssBar(){const b=$('ss');b.style.display=LI===0?'flex':'none';if(LI!==0)return;const B=(on,lab,fn)=>`<button class="${on?'on':''}" onclick="${fn}">${lab}</button>`;const t=(bn,en)=>lang==='bn'?bn:en;
+ b.innerHTML=`<div class="g">${B(speed1<.6,t('ধীরে','Slow'),'__ss({sp:.35})')}${B(speed1>=.6&&speed1<2,t('স্বাভাবিক','Normal'),'__ss({sp:1})')}${B(speed1>=2,t('দ্রুত','Fast'),'__ss({sp:4})')}</div>`
+ +`<div class="g">${B(ssTrail,t('পথ দেখাও','Show paths'),'__ss({tr:'+!ssTrail+'})')}</div>`
+ +`<div class="g">${B(ssView==='top',t('ওপর থেকে','Top'),"__ss({view:'top'})")}${B(ssView==='tilt',t('কোণ থেকে','Angle'),"__ss({view:'tilt'})")}${B(ssView==='side',t('পাশ থেকে','Side'),"__ss({view:'side'})")}</div>`
+ +`<div class="g">${B(!ssGeo,t('সূর্য মাঝে','Sun in middle'),'__ss({geo:false})')}${B(ssGeo,t('পৃথিবী মাঝে','Earth in middle'),'__ss({geo:true})')}</div>`}
+window.__ss=o=>{blip(560);ssSet(o)};
+const L1home=()=>{focus1=null;ssView='tilt';ssCam();ssBar()};
 const portrait=()=>innerWidth<innerHeight;
 
 /* ============ LESSON 2: DAY & NIGHT ============ */
@@ -401,6 +431,9 @@ const LESSONS=[
   {t:{bn:'আসসালামু আলাইকুম! আমি বিন্দু। চলো আকাশে ঘুরে আসি! মাঝখানের এই উজ্জ্বল গোলটা হলো সূর্য।',en:'Assalamu alaikum! I am Bindu. Let\'s fly into space! The bright ball in the middle is the Sun.'},go:()=>{flyTo(new THREE.Vector3(0,8,16),new THREE.Vector3(0,0,0))}},
   {t:{bn:'সূর্য একটি তারা। সূর্য আমাদের আলো আর উষ্ণতা দেয়।',en:'The Sun is a star. It gives us light and warmth.'},go:()=>{flyTo(new THREE.Vector3(3,4,10),new THREE.Vector3(0,0,0))}},
   {t:{bn:'সূর্যের চারপাশে ৮টি গ্রহ ঘোরে। প্রত্যেকে নিজের পথে চলে — কেউ কারো সাথে ধাক্কা খায় না।',en:'8 planets go around the Sun. Each one moves on its own path — they never bump into each other.'},go:()=>{L1home()}},
+  {t:{bn:'দেখো, সূর্য মাঝখানে স্থির, আর পৃথিবীসহ সব গ্রহ সূর্যের চারপাশে ঘুরছে। একে বলে সূর্যকেন্দ্রিক মডেল। রঙিন রেখাগুলো প্রত্যেক গ্রহের পথ।',en:'Look — the Sun stays in the middle and all the planets, Earth too, go around it. This is the Sun-centred (heliocentric) model. The coloured lines are each planet\'s path.'},go:()=>{ssSet({geo:false,tr:true,sp:2.5,view:'top'})},hint:{bn:'ওপরের বোতাম দিয়ে গতি, পথ আর দেখার দিক বদলাও',en:'Use the buttons on top to change speed, paths and view'}},
+  {t:{bn:'এবার পৃথিবীকে মাঝখানে রাখি — যেন আমরা পৃথিবী থেকে দেখছি। সূর্য আমাদের চারপাশে ঘোরে মনে হয়, আর মঙ্গল মাঝে মাঝে উল্টো দিকে প্যাঁচ খায়!',en:'Now let\'s keep Earth in the middle — as if we watch from Earth. The Sun seems to go around us, and Mars sometimes makes a backwards loop!'},go:()=>{ssSet({geo:true,tr:true,sp:4,view:'top'})}},
+  {t:{bn:'অনেক আগে মানুষ ভাবত পৃথিবীই মাঝখানে। দামেস্কের মুসলিম জ্যোতির্বিদ ইবনুল শাতির গ্রহের পথের খুব নিখুঁত হিসাব বানিয়েছিলেন, পরে কোপার্নিকাসও একই হিসাব ব্যবহার করেন। এখন আমরা নিশ্চিত জানি — সূর্যই মাঝখানে।',en:'Long ago people thought Earth was in the middle. Ibn al-Shatir, a Muslim astronomer in Damascus, worked out very exact maths for the planets\' paths, and Copernicus later used the same maths. Now we know for sure — the Sun is in the middle.'},go:()=>{ssSet({geo:false,tr:true,sp:1,view:'tilt'})}},
   {t:{bn:'এটা পৃথিবী — আমাদের বাড়ি! এখানে পানি, বাতাস আর গাছপালা আছে।',en:'This is Earth — our home! It has water, air and plants.'},go:()=>focusPlanet(PL[2].mesh),silentFact:true},
   {t:{bn:'বৃহস্পতি সবচেয়ে বড় গ্রহ। শনির চারপাশে সুন্দর বলয় আছে।',en:'Jupiter is the biggest planet. Saturn has beautiful rings.'},go:()=>focusPlanet(PL[5].mesh),silentFact:true},
   {t:{bn:'এবার তুমি খেলো! যেকোনো গ্রহে ছুঁয়ে দাও — রকেট তোমাকে সেখানে নিয়ে যাবে।',en:'Your turn! Tap any planet — the rocket will take you there.'},go:()=>{L1home()},hint:{bn:'গ্রহে ট্যাপ করো • আঙুল দিয়ে ঘোরাও',en:'Tap a planet • drag to turn'}}
@@ -474,6 +507,7 @@ function openLesson(i){LI=i;SI=0;LESSONS.forEach((l,k)=>l.g.visible=k===i);const
  $('inset').style.display=(i===1||i===2)?'block':'none';$('insetH').textContent=i===1?(lang==='bn'?'বাংলাদেশের আকাশ':'Sky over Bangladesh'):(lang==='bn'?'পৃথিবী থেকে আমরা দেখি':'What we see from Earth');
  const sl=$('slider');sl.style.display=L.slider?'flex':'none';if(L.slider){$('sL').outerHTML=`<svg id="sL" viewBox="0 0 80 80">${L.slider.l.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`;$('sR').outerHTML=`<svg id="sR" viewBox="0 0 80 80">${L.slider.r.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`;$('rng').style.background=i===1?'linear-gradient(90deg,#1b2a6b,#ff9a5c 22%,#ffd84d 50%,#ff9a5c 76%,#1b2a6b)':'linear-gradient(90deg,#26206b,#fff4c2 50%,#26206b)'}
  if(i===3)resetDipper();
+ if(i!==0){ssGeo=false;ssTrail=false;L1.position.set(0,0,0);orbRings.forEach(r=>r.visible=true)}ssBar();
  goStep(0)}
 $('nextBtn').onclick=()=>{blip(600);const L=LESSONS[LI];if(SI<L.steps.length-1)goStep(SI+1);else showAyah()};
 $('backBtn').onclick=()=>{blip(420);goStep(SI-1)};
@@ -535,6 +569,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);el+=dt;
   if(focus1&&!fly){const wp=focus1.getWorldPosition(new THREE.Vector3());const off=camera.position.clone().sub(controls.target);const want=focus1.userData.r*4.2+2;off.setLength(lerp(off.length(),want,.05));controls.target.lerp(wp,.15);camera.position.copy(controls.target).add(off)}
   else if(focus1&&fly){fly.t1.copy(focus1.getWorldPosition(new THREE.Vector3()));const dirv=new THREE.Vector3(0,.45,1).normalize().multiplyScalar(focus1.userData.r*4.2+2);fly.p1.copy(fly.t1).add(dirv)}
   updRocket(dt,el)}
+ ssUpdate(dt);
  if(LI===1){if(playing)setTod(tod+dt*1.2);earth2.userData.clouds.rotation.y+=dt*.02;if((insetK+=dt)>.08){insetK=0;drawSkyInset();if(document.activeElement!==$('rng'))$('rng').value=Math.round(tod/24*1000)}}
  if(LI===2){if(playing)setMoon(mAng+dt*.25);earth3.rotation.y+=dt*.3;moonHalo.lookAt(camera.position);moonHalo.material.opacity=.55+.35*Math.sin(el*4);if((insetK+=dt)>.08){insetK=0;drawMoonInset();if(document.activeElement!==$('rng'))$('rng').value=Math.round(mAng/TAU*1000)}}
  if(LI===3){fire.material.opacity=.6+.25*Math.sin(el*9)+.1*Math.sin(el*23);if(flashT>0&&flashS){flashT-=dt;flashS.scale.setScalar(5.5+3*Math.abs(Math.sin(el*8)))}else if(flashS&&dipDone<=flashS.userData.i){flashS.scale.setScalar(5.5);flashS=null}
@@ -544,7 +579,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);el+=dt;
 applyLang();setTod(12);setMoon(mAng);openLesson(0);
 camera.position.set(0,60,90);controls.target.set(0,0,0);
 requestAnimationFrame(()=>{frame();setTimeout(()=>{$('load').style.display='none'},300)});
-window.__sky={LESSONS,openLesson,goStep,showAyah,showQuiz,setTod,setMoon,get LI(){return LI},tapDipStar,dipStars,setLang:l=>{lang=l;applyLang();openLesson(LI)}};
+window.__sky={ssSet,LESSONS,openLesson,goStep,showAyah,showQuiz,setTod,setMoon,get LI(){return LI},tapDipStar,dipStars,setLang:l=>{lang=l;applyLang();openLesson(LI)}};
 }
 </script>
 </body>

@@ -488,53 +488,134 @@ const L2={id:'land',g:G2,icon:LIC.land,t:B('স্থল আর পানির 
  quiz:[{q:B('চারপাশে পানি — এটা কী?','Water all around it — what is it?'),o:[[svg('<rect width="80" height="80" rx="18" fill="#2f8fe8"/><ellipse cx="40" cy="48" rx="22" ry="10" fill="#f2dfa6" stroke="#1d1a4a" stroke-width="3"/><path d="M40 46V24" stroke="#8a5a32" stroke-width="4"/><path d="M40 24l-12 6M40 24l12 6M40 24l-6 10M40 24l6 10" stroke="#2eb86a" stroke-width="5" stroke-linecap="round"/>'),B('দ্বীপ','Island'),1],[svg('<rect width="80" height="80" rx="18" fill="#7fd0ff"/><path d="M6 66l22-40 12 18 10-14 24 36z" fill="#9a8a7a" stroke="#1d1a4a" stroke-width="3"/><path d="M28 26l-6 11 6-3 5 4z" fill="#fff"/>'),B('পর্বত','Mountain')],[svg('<rect width="80" height="80" rx="18" fill="#7fd0ff"/><path d="M0 50h80v30H0z" fill="#6fd36a"/><path d="M0 50h80" stroke="#1d1a4a" stroke-width="3"/>'),B('সমভূমি','Plain')]]},
        {q:B('কোনটা সবচেয়ে উঁচু?','Which is the tallest?'),o:[[svg('<rect width="80" height="80" rx="18" fill="#7fd0ff"/><path d="M0 70q40-30 80 0z" fill="#3fa85a" stroke="#1d1a4a" stroke-width="3"/>'),B('পাহাড়','Hill')],[svg('<rect width="80" height="80" rx="18" fill="#7fd0ff"/><path d="M6 72L40 10l34 62z" fill="#9a8a7a" stroke="#1d1a4a" stroke-width="3"/><path d="M40 10l-9 17 9-4 8 5z" fill="#fff"/>'),B('পর্বত','Mountain'),1],[svg('<rect width="80" height="80" rx="18" fill="#7fd0ff"/><path d="M0 56h80v24H0z" fill="#6fd36a" stroke="#1d1a4a" stroke-width="3"/>'),B('সমভূমি','Plain')]]}]};
 
-/* ---------- L3: rivers of Bangladesh ---------- */
+/* ---------- L3: a river's journey, mountain to sea ---------- */
 const G3=new THREE.Group();
-const H3=(x,z)=>{let h=.6;const m=Math.max(0,-z-7.5);h+=m*.8+(z<-7.5?Math.min(1,m/2)*(2.2*Math.abs(Math.sin(x*.55))+1.2*Math.abs(Math.sin(x*1.3+1))+.8*Math.abs(Math.sin(x*2.7+2))):0);h-=Math.max(0,z-(x<-3?10:7))*.5;return h};
-const TER3=new THREE.PlaneGeometry(60,44,180,132);TER3.rotateX(-Math.PI/2);
-{const p=TER3.attributes.position,col=[];for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=H3(x,z);p.setY(i,h);const c=new THREE.Color(h>5.5?'#ffffff':h>3?'#9a8a7a':h>1.3?'#3fa85a':h<.1?'#e8d29a':'#7ddc6a');if(x<-4&&z>5&&h>.1)c.set('#1f8a4a');col.push(c.r,c.g,c.b)}TER3.setAttribute('color',new THREE.Float32BufferAttribute(col,3));TER3.computeVertexNormals()}
-G3.add(new THREE.Mesh(TER3,new THREE.MeshToonMaterial({vertexColors:true,gradientMap:mkGrad([120,190,255])})));
-const sea3=new THREE.Mesh(new THREE.PlaneGeometry(120,60).rotateX(-Math.PI/2),toon(0x2f8fe8,null,{transparent:true,opacity:.9}));sea3.position.set(0,.15,36);G3.add(sea3);
-const flowTex=ctex(64,256,(x,w,h)=>{x.fillStyle='#1f7ae0';x.fillRect(0,0,w,h);x.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<10;i++){x.beginPath();x.ellipse(w*(.25+.5*rnd()),i*26,6,10,0,0,TAU);x.fill()}});flowTex.wrapS=flowTex.wrapT=THREE.RepeatWrapping;
-const RIV=[
- {k:'jamuna',n:B('যমুনা','Jamuna'),pts:[[1,-10],[1.5,-6],[0.5,-2],[1,2],[2,5]],f:B('যমুনা নদী আসে হিমালয়ের দিক থেকে। এটা অনেক চওড়া।','The Jamuna comes from the Himalaya side. It is very wide.')},
- {k:'padma',n:B('পদ্মা','Padma'),pts:[[-14,-2],[-9,0],[-4,2.5],[0,4],[2,5]],f:B('পদ্মা নদী পশ্চিম দিক থেকে আসে। পদ্মার ইলিশ মাছ খুব বিখ্যাত!','The Padma comes from the west. Padma hilsa fish is famous!')},
- {k:'meghna',n:B('মেঘনা','Meghna'),pts:[[10,-8],[8,-4],[6,0],[4,4],[2,5],[1,8],[0,11]],f:B('মেঘনা পূর্ব দিক থেকে আসে। পদ্মা আর যমুনার সাথে মিশে বঙ্গোপসাগরে যায়।','The Meghna comes from the east. It joins the Padma and Jamuna and flows into the Bay of Bengal.')}];
-const rivMeshes=[];
-RIV.forEach(R=>{const pts=R.pts.map(([x,z])=>V(x,Math.max(.4,H3(x,z)+.22)/.3,z));const cur=new THREE.CatmullRomCurve3(pts);const m=new THREE.Mesh(new THREE.TubeGeometry(cur,90,1.05,8),new THREE.MeshToonMaterial({map:flowTex.clone(),gradientMap:mkGrad([200,235,255])}));m.material.map.repeat.set(1,6);m.material.map.wrapS=m.material.map.wrapT=THREE.RepeatWrapping;m.scale.y=.3;m.userData={pick:true,R,cur};G3.add(m);rivMeshes.push(m);const mid=cur.getPoint(R.k==='meghna'?.25:.4);const a=new THREE.Object3D();a.position.copy(mid);a.position.y=mid.y*.3+.6;G3.add(a);R.L=addLabel(a,R.n,'big',0,G3);R.cur=cur;R.m=m});
-const himL=new THREE.Object3D();himL.position.set(0,6.5,-14);G3.add(himL);addLabel(himL,B('হিমালয় পর্বত','Himalaya Mountains'),'',0,G3);
-const bayL=new THREE.Object3D();bayL.position.set(3,1,22);G3.add(bayL);addLabel(bayL,B('বঙ্গোপসাগর','Bay of Bengal'),'big',0,G3);
-const sundL=new THREE.Object3D();sundL.position.set(-9,2,10);G3.add(sundL);addLabel(sundL,B('সুন্দরবন','Sundarbans'),'',0,G3);
-for(let i=0;i<40;i++){const x=-15+rnd()*10,z=5.5+rnd()*4;const t=tree(.45+rnd()*.25,0x1f8a4a);t.position.set(x,H3(x,z),z);G3.add(t)}
-const dhaka=mosque(.5);dhaka.position.set(4,H3(4,1),1);G3.add(dhaka);const dhL=new THREE.Object3D();dhL.position.set(4,2.2,1);G3.add(dhL);addLabel(dhL,B('ঢাকা','Dhaka'),'',0,G3);
-const boats3=[0,1,2].map(i=>{const b=boat(.45,[0xd9643a,0xffc531,0x54b8ff][i]);G3.add(b);return b});
-const rainG=new THREE.BufferGeometry();{const a=new Float32Array(900*3);for(let i=0;i<900;i++){a[i*3]=-18+rnd()*36;a[i*3+1]=rnd()*12;a[i*3+2]=-16+rnd()*30}rainG.setAttribute('position',new THREE.BufferAttribute(a,3))}
-const rain3=new THREE.Points(rainG,new THREE.PointsMaterial({color:0xbfe6ff,size:.12,transparent:true,opacity:.8}));rain3.frustumCulled=false;G3.add(rain3);
-const clouds3=[];for(let i=0;i<6;i++){const c=cloud(1.3,0xdfe6f2);c.position.set(-15+i*6,12,-12+rnd()*8);G3.add(c);clouds3.push(c)}
+const _hh=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)};
+const vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);return lerp(lerp(_hh(xi,yi),_hh(xi+1,yi),u),lerp(_hh(xi,yi+1),_hh(xi+1,yi+1),u),v)};
+const fbm=(x,y,o=5)=>{let a=0,f=1,s=.5,t=0;for(let i=0;i<o;i++){a+=s*vn(x*f+i*7.1,y*f-i*3.3);t+=s;f*=2.03;s*=.5}return a/t};
+const ridgeN=(x,y)=>{let a=0,f=1,s=.5,t=0;for(let i=0;i<5;i++){a+=s*Math.pow(1-Math.abs(vn(x*f+i*5.7,y*f+i*1.9)*2-1),2);t+=s;f*=2.1;s*=.5}return a/t};
+const sst=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const PZ=(z,x=0)=>.55+7.6*sst(-6,-27,z)+2.7*sst(-9.3,-10.6,z)-1.9*sst(23.5-Math.abs(x)*.32,29-Math.abs(x)*.3,z);
+const H0=(x,z)=>{const m=sst(-7,-21,z);let h=PZ(z,x)+m*ridgeN(x*.11+3,z*.11)*10.5*(.45+.55*sst(2,16,Math.abs(x)));
+ h+=(1-m)*(fbm(x*.13,z*.13,4)-.5)*.9*sst(16,4,z);h+=sst(17,34,Math.abs(x))*(2.4+3*fbm(x*.1,z*.1,4))*sst(14,4,z);return h};
+function mkRiver(pts,w0,w1,n){const c=new THREE.CatmullRomCurve3(pts.map(([x,z])=>V(x,0,z)),false,'centripetal');const S=[];for(let i=0;i<=n;i++){const u=i/n;const p=c.getPoint(u);S.push({x:p.x,z:p.z,u,w:lerp(w0,w1,sst(0,1,u))})}return {c,S,w0,w1,n}}
+const RV={
+ main:mkRiver([[-3,-31],[-1.5,-25],[1.2,-19],[1.5,-15],[0,-11.5],[.4,-8],[3,-4.5],[-1.5,-.5],[-6,3.5],[-4.5,7.5],[2,9.5],[5,12.5],[2.5,15.5],[.8,20],[.3,25],[0,32]],.32,1.35,440),
+ t1:mkRiver([[-17,-31],[-13,-25],[-7,-19.5],[-1.5,-16.6],[1.4,-15.6]],.2,.38,140),
+ t2:mkRiver([[16,-30],[12,-24],[6,-19],[2.6,-16.4],[1.5,-15.4]],.2,.38,140),
+ t3:mkRiver([[30,-7],[22,-3],[15,2],[10,6.5],[6,10.5],[4.4,12]],.45,.85,170),
+ d1:mkRiver([[1.6,19],[-2.5,22],[-6.5,25.5],[-9,30]],.55,.7,90),
+ d2:mkRiver([[1.6,19],[5,22.5],[8,26],[10,30.5]],.55,.7,90)};
+const RVL=Object.values(RV);
+// bucket grid for fast distance lookup
+const BK=new Map(),bk=(i,j)=>i*1000+j;
+RVL.forEach(R=>R.S.forEach(s=>{const ci=Math.floor(s.x/2),cj=Math.floor(s.z/2);for(let a=-4;a<=4;a++)for(let b=-4;b<=4;b++){const k=bk(ci+a,cj+b);let L=BK.get(k);if(!L)BK.set(k,L=[]);L.push(s)}}));
+let wetW=1;
+function carveAt(x,z){const L=BK.get(bk(Math.floor(x/2),Math.floor(z/2)));let best=1e9,bs=null;if(L)for(const s of L){const d=Math.hypot(x-s.x,z-s.z)-s.w;if(d<best){best=d;bs=s}}return {d:best,s:bs}}
+function terrH(x,z){const h0=H0(x,z);const c=carveAt(x,z);if(!c.s)return {h:h0,t:1};const bed=PZ(c.s.z,c.s.x)-.42;const t=sst(-.15,2.2+c.s.w*1.4,c.d);return {h:lerp(Math.min(bed,h0),h0,t),t}}
+const TER3=new THREE.PlaneGeometry(84,66,230,180);TER3.rotateX(-Math.PI/2);
+const tInfo=[];{const p=TER3.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i)-2;p.setZ(i,z);const r=terrH(x,z);p.setY(i,r.h);tInfo.push(r.t)}TER3.computeVertexNormals();
+ const n=TER3.attributes.normal,col=[],c=new THREE.Color(),tmp=new THREE.Color();
+ for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=p.getY(i),ny=n.getY(i),t=tInfo[i],nz=fbm(x*.3,z*.3,3);
+  if(h<-.08)c.set('#cdbb86');else if(h<.3&&z>18)c.set('#ecdca4');
+  else{c.set(nz>.5?'#63c45c':'#4fae52');if(z>-6&&z<15)c.lerp(tmp.set('#9ad86c'),.45*sst(2,-.2,h-.6));
+   if(z>17)c.lerp(tmp.set('#2e7d4a'),.7*sst(17,19,z));
+   if(h>3.2)c.lerp(tmp.set('#6f9a62'),sst(3.2,6,h));
+   if(ny<.82&&h>1.6)c.lerp(tmp.set('#8a7d70'),sst(.82,.6,ny));
+   if(h>7.2+nz*2.2&&ny>.55)c.lerp(tmp.set('#f6f9ff'),sst(7.2+nz*2.2,8+nz*2.2,h));
+   if(t<.55&&h>-.08)c.lerp(tmp.set('#bfae86'),(1-t/.55)*.7)}
+  col.push(c.r,c.g,c.b)}
+ TER3.setAttribute('color',new THREE.Float32BufferAttribute(col,3))}
+const ter3=new THREE.Mesh(TER3,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,metalness:0}));ter3.userData.pick=true;G3.add(ter3);
+// water shader
+const WVS=`attribute float steep;varying vec2 vUv;varying float vS;varying vec3 vW;void main(){vUv=uv;vS=steep;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+const WN=`float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n1(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}`;
+const riverMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{t:{value:0},spd:{value:1},mud:{value:0}},vertexShader:WVS,fragmentShader:WN+`uniform float t,spd,mud;varying vec2 vUv;varying float vS;varying vec3 vW;
+void main(){float e=abs(vUv.x-.5)*2.;vec2 q=vec2(vUv.x*3.,vUv.y*1.6-t*spd);float r=n1(q*2.)*.6+n1(q*5.+3.)*.4;
+vec3 deep=mix(vec3(.01,.08,.3),vec3(.22,.15,.06),mud),lite=mix(vec3(.05,.3,.62),vec3(.4,.3,.14),mud);
+vec3 c=mix(deep,lite,smoothstep(.15,1.,e)*.65+r*.25);
+float st=smoothstep(.7,.95,n1(vec2(vUv.x*9.,vUv.y*5.-t*spd*1.7)));c=mix(c,vec3(.85,.95,1.),st*.22);
+float sp=step(.985,h1(floor(vec2(vUv.x*40.,vUv.y*30.-t*spd*6.))))*.6;c+=sp;
+float foam=smoothstep(.86,1.,e)*(.25+.45*n1(q*7.))+clamp(vS*1.3,0.,1.)*(.6+.4*n1(vec2(vUv.x*12.,vUv.y*14.-t*spd*4.)));
+c=mix(c,vec3(1.),clamp(foam,0.,1.)*.85);gl_FragColor=vec4(c,.94);}`});
+const seaMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:{value:0}},vertexShader:WVS,fragmentShader:WN+`uniform float t;varying vec2 vUv;varying float vS;varying vec3 vW;
+void main(){float sh=smoothstep(34.,22.,vW.z)*(1.-smoothstep(30.,44.,abs(vW.x)));vec2 q=vW.xz*.25;float w=n1(q+vec2(t*.15,t*.1))*.55+n1(q*2.3-vec2(t*.2,0.))*.45;
+vec3 c=mix(vec3(.01,.07,.26),vec3(.02,.28,.4),sh);c=mix(c,vec3(.3,.55,.75),smoothstep(.65,.92,w)*.35);
+float crest=smoothstep(.93,1.,sin(vW.z*1.6-t*1.4+n1(q*3.)*3.)*.5+.5)*sh*.35;c=mix(c,vec3(1.),crest);
+c+=step(.996,h1(floor(vW.xz*3.+floor(t*3.))))*.25;gl_FragColor=vec4(c,.95);}`});
+const sea3=new THREE.Mesh(new THREE.PlaneGeometry(180,90).rotateX(-Math.PI/2),seaMat);sea3.position.set(0,-.06,64);sea3.geometry.setAttribute('steep',new THREE.Float32BufferAttribute(new Float32Array(sea3.geometry.attributes.position.count),1));G3.add(sea3);
+function ribbon(R,ws){const S=R.S.filter((s,i,A)=>i<2||PZ(A[i-1].z,A[i-1].x)>.08),pos=[],uv=[],st=[],idx=[];let L=0;for(let i=0;i<S.length;i++){const s=S[i],a=S[Math.max(0,i-1)],b=S[Math.min(S.length-1,i+1)];let tx=b.x-a.x,tz=b.z-a.z;const tl=Math.hypot(tx,tz)||1;tx/=tl;tz/=tl;
+  if(i>0)L+=Math.hypot(s.x-S[i-1].x,s.z-S[i-1].z);const y=Math.max(PZ(s.z,s.x)-.2,-.02),ya=PZ(a.z,a.x),yb=PZ(b.z,b.x);const steep=s.z>12?0:Math.abs(yb-ya)/Math.max(.01,Math.hypot(b.x-a.x,b.z-a.z));
+  const w=s.w*ws;pos.push(s.x-tz*w,y,s.z+tx*w,s.x+tz*w,y,s.z-tx*w);uv.push(0,L/3,1,L/3);st.push(steep,steep);if(i){const k=i*2;idx.push(k-2,k-1,k,k-1,k+1,k)}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('steep',new THREE.Float32BufferAttribute(st,1));g.setIndex(idx);return g}
+const rib3=RVL.map(R=>{const m=new THREE.Mesh(ribbon(R,1),riverMat);m.renderOrder=2;G3.add(m);return m});
+function setRibbons(ws){RVL.forEach((R,i)=>{rib3[i].geometry.dispose();rib3[i].geometry=ribbon(R,ws)})}
+// waterfall mist
+const mist3=[];for(let i=0;i<9;i++){const s=glowSprite('rgba(255,255,255,.75)',1.4+rnd()*1.2);s.userData.ph=rnd()*TAU;G3.add(s);mist3.push(s)}
+const fallP=RV.main.c.getPoint(.36);
+// trees (instanced)
+const TREEN=1100,trG=new THREE.ConeGeometry(.42,1.25,7);trG.translate(0,.95,0);const tkG=new THREE.CylinderGeometry(.07,.1,.45,5);tkG.translate(0,.22,0);
+const trees3=new THREE.InstancedMesh(trG,new THREE.MeshStandardMaterial({roughness:.9}),TREEN),trunks3=new THREE.InstancedMesh(tkG,new THREE.MeshStandardMaterial({color:0x7a5236,roughness:1}),TREEN);
+const blobG=new THREE.IcosahedronGeometry(.55,1);blobG.translate(0,.55,0);const mang3=new THREE.InstancedMesh(blobG,new THREE.MeshStandardMaterial({roughness:.9}),420);
+{const m=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3(),pp=new THREE.Vector3(),c=new THREE.Color();let n=0,mn=0,tries=0;
+ while((n<TREEN||mn<420)&&tries++<40000){const x=-40+rnd()*80,z=-26+rnd()*50;const r=terrH(x,z);if(r.t<.9||r.h<.25)continue;
+  if(z>17&&Math.abs(x)<17){if(mn>=420)continue;const s=.7+rnd()*.6;m.compose(pp.set(x,r.h-.1,z),q,sc.set(s,s*.8,s));mang3.setMatrixAt(mn,m);mang3.setColorAt(mn,c.setHSL(.36+rnd()*.05,.55,.24+rnd()*.08));mn++;continue}
+  if(n>=TREEN||r.h>6.6||(z>-6&&rnd()<.6)||(Math.abs(z+10)<3&&Math.abs(x)<5))continue;const g=fbm(x*.18,z*.18,3);if(g<.42&&z<-6)continue;const s=.55+rnd()*.6;m.compose(pp.set(x,r.h-.05,z),q,sc.set(s,s,s));trees3.setMatrixAt(n,m);trunks3.setMatrixAt(n,m);trees3.setColorAt(n,c.setHSL(.3+rnd()*.07,.5+rnd()*.2,.26+rnd()*.12));n++}
+ trees3.count=n;trunks3.count=n;mang3.count=mn}
+G3.add(trees3,trunks3,mang3);
+// villages, mosque, boats, birds, clouds, rain
+const vil3=mosque(.55);{const r=terrH(-10,8);vil3.position.set(-10,r.h,8)}G3.add(vil3);
+[[-12,6],[-9,10.5],[9,4],[11,6.5],[-13,10]].forEach(([x,z],i)=>{const hut=new THREE.Group();const b=M(new THREE.BoxGeometry(.7,.5,.6),[0xf2d9a6,0xe8c48a,0xffe0b0][i%3],1.06);b.position.y=.25;const rf=M(new THREE.ConeGeometry(.6,.5,4),0xc0583a,1.06);rf.position.y=.75;rf.rotation.y=Math.PI/4;hut.add(b,rf);const r=terrH(x,z);hut.position.set(x,r.h,z);hut.rotation.y=rnd()*3;G3.add(hut)});
+const boats3=[0,1,2].map(i=>{const b=boat(.42,[0xd9643a,0xffc531,0x54b8ff][i]);G3.add(b);return b});
+const birds3=[];for(let i=0;i<7;i++){const b=new THREE.Group();const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,-.55,0,.12,-.5,0,-.08],3));wg.computeVertexNormals();const mt=new THREE.MeshBasicMaterial({color:0x2a2440,side:THREE.DoubleSide});
+ const l=new THREE.Mesh(wg,mt),r=new THREE.Mesh(wg,mt);r.scale.x=-1;b.add(l,r);b.userData={l,r,ph:rnd()*TAU,R:6+rnd()*6,cx:-6+rnd()*14,cz:-6+rnd()*12,y:8+rnd()*4,sp:.25+rnd()*.2};G3.add(b);birds3.push(b)}
+const clouds3=[];for(let i=0;i<7;i++){const c=cloud(1.5+rnd()*.6,0xffffff);c.position.set(-34+i*11,13+rnd()*3,-24+rnd()*10);G3.add(c);clouds3.push(c)}
+const rainG=new THREE.BufferGeometry();{const a=new Float32Array(1400*3);for(let i=0;i<1400;i++){a[i*3]=-30+rnd()*60;a[i*3+1]=rnd()*14;a[i*3+2]=-30+rnd()*22}rainG.setAttribute('position',new THREE.BufferAttribute(a,3))}
+const rain3=new THREE.Points(rainG,new THREE.PointsMaterial({color:0xd8efff,size:.12,transparent:true,opacity:.8}));rain3.frustumCulled=false;G3.add(rain3);
+const flood3=new THREE.Mesh(new THREE.PlaneGeometry(70,22).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x8a7a52,transparent:true,opacity:0,depthWrite:false}));flood3.position.set(0,.6,5);G3.add(flood3);
+// the travelling water drop (and the water cycle)
+const drop3=glowSprite('rgba(120,220,255,1)',1.5);const dropCore=M(new THREE.SphereGeometry(.22,16,12),0x7fd8ff,1.15);drop3.add(dropCore);G3.add(drop3);const dropL=addLabel(drop3,B('পানির ফোঁটা','Water drop'),'',0,G3);
+let dropC=0,cycleOn=false;
+function dropPos(c,out){if(c<1){const p=RV.main.c.getPoint(c);out.set(p.x,Math.max(PZ(p.z,p.x)-.05,0)+.35,p.z)}else{const k=c-1;if(k<.25){const p=RV.main.c.getPoint(1);out.set(p.x,lerp(.3,14,ease(k/.25)),p.z)}else if(k<.75){out.set(lerp(0,-3,(k-.25)/.5),14+Math.sin((k-.25)/.5*Math.PI)*1.5,lerp(27,-30,(k-.25)/.5))}else{out.set(-3,lerp(14,10.8,(k-.75)/.25),-31)}}return out}
+// labels
+const lab3=(x,y,z,t,c='')=>{const a=new THREE.Object3D();a.position.set(x,y,z);G3.add(a);const L=addLabel(a,t,c,0,G3);L.show=false;return L};
+const LB3={snow:lab3(-2,12.5,-28,B('বরফে ঢাকা চূড়া','Snowy peaks')),join:lab3(1.4,8.6,-16,B('ছোট ধারা মিলে বড় নদী','Streams join into a river')),fall:lab3(0,6.2,-10.2,B('জলপ্রপাত','Waterfall'),'big'),
+ bend:lab3(-5.5,2.2,4,B('নদীর বাঁক','River bend')),join2:lab3(17,2.4,0,B('আরেক নদী এসে মিশল','Another river joins')),delta:lab3(2,1.8,23,B('ব-দ্বীপ','Delta'),'big'),mang:lab3(-9,2,23,B('ম্যানগ্রোভ বন','Mangrove forest')),sea:lab3(0,1.4,36,B('সাগর','The sea'),'big')};
+const showL3=ks=>Object.entries(LB3).forEach(([k,L])=>L.show=ks.includes(k));
 let wet=.5;
-function setWet(v){const rebuild=Math.abs(v-(setWet.last??-1))>.02;wet=v;if(rebuild){setWet.last=v;rivMeshes.forEach(m=>{m.geometry.dispose();m.geometry=new THREE.TubeGeometry(m.userData.cur,90,.55+v*1.1,8)})}rain3.visible=v>.45;rain3.material.opacity=clamp((v-.45)*2,0,.85);clouds3.forEach(c=>c.visible=v>.35);DAYset(v)}
-function DAYset(v){skyMat.uniforms.top.value.set(new THREE.Color('#4aa8ff').lerp(new THREE.Color('#6b7a96'),v*.8));skyMat.uniforms.bot.value.set(new THREE.Color('#cfeeff').lerp(new THREE.Color('#a7b3c6'),v*.8))}
-function tap3(r){const p=pickIn(rivMeshes);if(!p)return;const R=p.obj.userData.R;blip(700);setCap({bn:R.n.bn+' — '+R.f.bn,en:R.n.en+' — '+R.f.en},true)}
-const L3={id:'rivers',g:G3,icon:LIC.river,t:B('নদীর দেশ বাংলাদেশ','Bangladesh, Land of Rivers'),
- env:{...DAY,minD:6,maxD:60,maxP:1.4},
- home:()=>flyTo(portrait()?V(0,34,42):V(0,20,30),V(0,0,3)),
- enter:()=>{setWet(.5);scene.fog=new THREE.FogExp2(0xcfeeff,.005)},leave:()=>{scene.fog=null},
- slider:{l:IC.day,r:svg('<rect width="80" height="80" rx="18" fill="#6b7a96"/><path d="M20 38a12 12 0 0 1 24-2 9 9 0 0 1 16 6 8 8 0 0 1-4 14H24a9 9 0 0 1-4-18z" fill="#fff"/><path d="M28 62l-3 8M40 62l-3 8M52 62l-3 8" stroke="#bfe6ff" stroke-width="4" stroke-linecap="round"/>'),bg:'linear-gradient(90deg,#ffd84d,#7fd0ff 50%,#6b7a96)',input:v=>{setPlay(false);setWet(v);setCap(v>.7?B('বর্ষাকাল! অনেক বৃষ্টি — নদী ভরে উঠেছে, কখনো বন্যাও হয়।','Rainy season! Lots of rain — the rivers fill up, sometimes there are floods.'):v<.3?B('শুকনো মৌসুম। বৃষ্টি কম — নদী সরু হয়ে গেছে।','Dry season. Little rain — the rivers get thin.'):B('মাঝামাঝি সময় — নদী স্বাভাবিক।','In between — the rivers are normal.'))},value:()=>wet},
+function setWet(v){const rb=Math.abs(v-(setWet.last??-1))>.03;wet=v;if(rb){setWet.last=v;setRibbons(.72+v*.62)}
+ rain3.visible=v>.45;rain3.material.opacity=clamp((v-.45)*2,0,.85);clouds3.forEach((c,i)=>{c.visible=v>.22||i%3===0;c.children.forEach(m=>m.material&&m.material.color&&m.material.color.set(new THREE.Color('#ffffff').lerp(new THREE.Color('#9aa6b8'),clamp((v-.4)*1.6,0,1))))});
+ flood3.material.opacity=clamp((v-.82)*4,0,.55);riverMat.uniforms.mud.value=clamp((v-.55)*1.6,0,.75);
+ skyMat.uniforms.top.value.set(new THREE.Color('#6fbaff').lerp(new THREE.Color('#7a869e'),clamp(v-.35,0,1)*1.1));skyMat.uniforms.bot.value.set(new THREE.Color('#eaf6ff').lerp(new THREE.Color('#b7c0cf'),clamp(v-.35,0,1)*1.1));
+ if(scene.fog)scene.fog.color.set(new THREE.Color('#dcefff').lerp(new THREE.Color('#aeb8c8'),clamp(v-.35,0,1)))}
+const ZONES=[[-99,-20,B('পাহাড়ের চূড়ায় বরফ আর বৃষ্টি — এখান থেকেই নদীর পানির শুরু।','Snow and rain on the mountain tops — this is where river water begins.')],[-20,-12,B('পাহাড়ের ঢালে ছোট ছোট ধারা নেমে এসে একসাথে মিশে নদী হয়।','Little streams run down the slopes and join to make a river.')],[-12,-8,B('জলপ্রপাত — খাড়া পাহাড় থেকে নদী লাফিয়ে নিচে পড়ছে!','A waterfall — the river jumps down a steep cliff!')],[-8,16,B('সমতলে নদী ধীরে চলে আর এঁকেবেঁকে বাঁক নেয়। নদীর পাশের মাটি খুব উর্বর — ধান ভালো হয়।','On the flat land the river slows down and bends. The soil beside it is very rich — rice grows well.')],[16,27,B('ব-দ্বীপ — নদীর বয়ে আনা মাটি জমে তৈরি নতুন জমি। এখানে ম্যানগ্রোভ বন।','The delta — new land made from soil the river carried. Mangrove forests grow here.')],[27,99,B('নদী শেষে সাগরে মেশে। সূর্যের তাপে সাগরের পানি বাষ্প হয়ে মেঘ হয়, আবার পাহাড়ে বৃষ্টি হয়ে ফেরে।','At the end the river meets the sea. The sun turns sea water into vapour, clouds form, and it rains on the mountains again.')]];
+function tap3(r){const h=r.intersectObject(ter3,false)[0]||r.intersectObject(sea3,false)[0];if(!h)return;const z=h.point.z;const Z=ZONES.find(q=>z>=q[0]&&z<q[1]);if(Z){blip(700);setCap(Z[2],true)}}
+const L3={id:'rivers',g:G3,icon:LIC.river,t:B('নদীর যাত্রা — পাহাড় থেকে সাগর','A River\'s Journey — Mountain to Sea'),
+ env:{hemi:.9,hemiCol:0xe6f4ff,hemiGround:0x5a7a4a,dir:{pos:V(-24,30,14),i:2.4,c:0xfff2dc},top:'#6fbaff',bot:'#eaf6ff',glow:0,stars:false,bloom:.28,minD:5,maxD:85,maxP:1.42},
+ home:()=>flyTo(portrait()?V(0,40,58):V(0,24,44),V(0,2,-3)),
+ enter:()=>{scene.fog=new THREE.FogExp2(0xdcefff,.0055);setWet(.5);cycleOn=false;dropC=0;showL3([])},leave:()=>{scene.fog=null},
+ slider:{l:IC.day,r:svg('<rect width="80" height="80" rx="18" fill="#6b7a96"/><path d="M20 38a12 12 0 0 1 24-2 9 9 0 0 1 16 6 8 8 0 0 1-4 14H24a9 9 0 0 1-4-18z" fill="#fff"/><path d="M28 62l-3 8M40 62l-3 8M52 62l-3 8" stroke="#bfe6ff" stroke-width="4" stroke-linecap="round"/>'),bg:'linear-gradient(90deg,#ffd84d,#7fd0ff 50%,#6b7a96)',input:v=>{setWet(v);setCap(v>.82?B('বর্ষার ঢল! নদী উপচে পড়েছে — বন্যা। ঘোলা পানি অনেক মাটি বয়ে আনছে।','Monsoon floods! The river spills over its banks. The muddy water carries lots of soil.'):v>.6?B('বর্ষাকাল! অনেক বৃষ্টি — নদী চওড়া আর দ্রুত।','Rainy season! Lots of rain — the river is wide and fast.'):v<.3?B('শুকনো মৌসুম। বৃষ্টি কম — নদী সরু আর শান্ত।','Dry season. Little rain — the river is thin and calm.'):B('মাঝামাঝি সময় — নদী স্বাভাবিক।','In between — the river is normal.'))},value:()=>wet},
  steps:[
-  {t:B('এটা আমাদের বাংলাদেশ — নদীর দেশ! এখানে অনেক অনেক নদী।','This is Bangladesh — a land of rivers! There are very many rivers here.'),go:()=>L3.home()},
-  {t:B('নদীর পানি আসে উত্তরের হিমালয় পর্বতের বরফ আর বৃষ্টি থেকে।','River water comes from the snow and rain on the Himalaya mountains in the north.'),go:()=>flyTo(V(6,14,4),V(0,4,-12))},
-  {t:B('তিনটি বড় নদী — পদ্মা, যমুনা আর মেঘনা। নদীর পানি সবসময় নিচের দিকে বয়ে যায়।','Three big rivers — the Padma, Jamuna and Meghna. River water always flows downhill.'),go:()=>flyTo(V(8,12,16),V(1,0,2))},
-  {t:B('নদীগুলো মিলে বঙ্গোপসাগরে গিয়ে পড়ে। নদী আর সাগরের মিলনের জায়গাকে বলে মোহনা।','The rivers join and flow into the Bay of Bengal. Where a river meets the sea is called the river mouth.'),go:()=>flyTo(V(6,9,26),V(0,0,16))},
-  {t:B('সাগরের পাশে সুন্দরবন — পৃথিবীর সবচেয়ে বড় ম্যানগ্রোভ বন। এখানে রয়েল বেঙ্গল টাইগার থাকে!','Next to the sea is the Sundarbans — the biggest mangrove forest in the world. Royal Bengal tigers live there!'),go:()=>flyTo(V(-4,8,20),V(-9,1,9))},
-  {t:B('এবার স্লাইডার টানো — বর্ষায় নদী কেমন ভরে যায় দেখো! নদীতে ছুঁলে নাম শুনবে।','Now drag the slider — see how the rivers fill up in the rainy season! Tap a river to hear its name.'),go:()=>L3.home(),hint:B('স্লাইডার টানো • নদীতে ট্যাপ করো','Drag the slider • tap a river')}],
+  {t:B('নদী কোথা থেকে আসে? চলো এক ফোঁটা পানির সাথে পাহাড়ের চূড়া থেকে সাগর পর্যন্ত যাই!','Where does a river come from? Let\'s follow one drop of water from the mountain top all the way to the sea!'),go:()=>{showL3([]);cycleOn=false;dropC=0;L3.home()}},
+  {t:B('উঁচু পাহাড়ের চূড়ায় বরফ জমে আর বৃষ্টি পড়ে। বরফ গলা পানি আর বৃষ্টির পানি ঢাল বেয়ে নিচে নামে।','Snow piles up and rain falls on the high mountain tops. Melted snow and rain water run down the slopes.'),go:()=>{showL3(['snow']);cycleOn=false;dropC=0;flyTo(V(12,17,-12),V(-1,8.5,-25))}},
+  {t:B('ছোট ছোট ধারা একসাথে মিশে বড় হতে থাকে — এভাবেই নদীর জন্ম! যে ছোট নদী বড় নদীতে মেশে তাকে বলে উপনদী।','Little streams join together and grow bigger — that is how a river is born! A small river that joins a bigger one is called a tributary.'),go:()=>{showL3(['join']);cycleOn=false;dropC=.12;flyTo(V(9,13,-6),V(1,6.5,-17))}},
+  {t:B('খাড়া পাহাড়ের কিনারায় এসে নদী নিচে লাফিয়ে পড়ে — এটা জলপ্রপাত। কী সুন্দর সাদা ফেনা!','At the edge of a steep cliff the river jumps down — a waterfall! Look at the white foam.'),go:()=>{showL3(['fall']);cycleOn=false;dropC=.3;flyTo(V(7,6.5,-3),V(0,3.6,-10.5))}},
+  {t:B('সমতলে এসে নদী ধীরে চলে আর সাপের মতো এঁকেবেঁকে বাঁক নেয়। অন্য নদীও এসে মেশে — যেমন বাংলাদেশে পদ্মা, যমুনা আর মেঘনা মিলেছে।','On flat land the river slows down and bends like a snake. Other rivers join it — just like the Padma, Jamuna and Meghna meet in Bangladesh.'),go:()=>{showL3(['bend','join2']);cycleOn=false;dropC=.55;flyTo(V(16,11,15),V(1,.8,4))}},
+  {t:B('নদী পাহাড় থেকে মাটি বয়ে আনে। সাগরের কাছে সেই মাটি জমে নতুন জমি হয় — ব-দ্বীপ। বাংলাদেশ পৃথিবীর সবচেয়ে বড় ব-দ্বীপ, আর এখানেই সুন্দরবন!','The river carries soil from the mountains. Near the sea the soil settles and makes new land — a delta. Bangladesh is the biggest delta in the world, and the Sundarbans grows here!'),go:()=>{showL3(['delta','mang']);cycleOn=false;dropC=.86;flyTo(V(3,14,40),V(0,0,23))}},
+  {t:B('শেষে নদী সাগরে মেশে। সূর্যের তাপে পানি বাষ্প হয়ে উপরে ওঠে, মেঘ হয়ে পাহাড়ে ফিরে যায়, আবার বৃষ্টি হয়। ফোঁটাটার যাত্রা দেখো — এটাই পানিচক্র!','At last the river meets the sea. The sun\'s heat lifts the water up as vapour, it becomes clouds, goes back to the mountains and rains again. Watch the drop\'s journey — this is the water cycle!'),go:()=>{showL3(['sea','snow']);cycleOn=true;dropC=.9;flyTo(portrait()?V(-46,26,22):V(-38,20,12),V(0,4,-3))}},
+  {t:B('এবার তুমি! স্লাইডার টেনে শুকনো মৌসুম থেকে বর্ষা বানাও। যেকোনো জায়গায় ছুঁয়ে জানো সেখানে কী হয়।','Your turn! Drag the slider from dry season to monsoon. Tap anywhere to learn what happens there.'),go:()=>{showL3([]);cycleOn=true;L3.home()},hint:B('স্লাইডার টানো • যেকোনো জায়গায় ট্যাপ করো','Drag the slider • tap anywhere')}],
  onTap:r=>tap3(r),
- update:(dt,t)=>{rivMeshes.forEach(m=>{m.material.map.offset.y-=dt*(.25+wet*.6)});
-  boats3.forEach((b,i)=>{const R=RIV[i];const u=((t*.02+i*.33)%1)*.8+.1;const p=R.cur.getPoint(u),q=R.cur.getPoint(Math.min(1,u+.01));b.position.set(p.x,p.y*.3+.15+.1*wet,p.z);b.lookAt(q.x,b.position.y,q.z);b.rotateY(-Math.PI/2)});
-  if(rain3.visible){const a=rainG.attributes.position.array;for(let i=1;i<a.length;i+=3){a[i]-=dt*16;if(a[i]<0)a[i]=12}rainG.attributes.position.needsUpdate=true}
-  clouds3.forEach((c,i)=>c.position.x=-15+((i*6+t*.6)%36))},
- ayah:{ref:[[16,15]],sn:B('সূরা আন-নাহল','Surah An-Nahl'),ar:'وَأَلۡقَىٰ فِي ٱلۡأَرۡضِ رَوَٰسِيَ أَن تَمِيدَ بِكُمۡ وَأَنۡهَٰرٗا وَسُبُلٗا لَّعَلَّكُمۡ تَهۡتَدُونَ',bn:'এবং তিনি পৃথিবীর উপর বোঝা রেখেছেন যে, কখনো যেন তা তোমাদেরকে নিয়ে হেলে-দুলে না পড়ে এবং নদী ও পথ তৈরী করেছেন, যাতে তোমরা পথ প্রদর্শিত হও।',en:'And He has cast into the earth firmly set mountains, lest it shift with you, and [made] rivers and roads, that you may be guided.',think:B('পর্বত, নদী আর পথ — সব আল্লাহর দান। নদী আমাদের পানি, মাছ আর নৌকার পথ দেয়।','Mountains, rivers and roads are all gifts from Allah. Rivers give us water, fish and paths for boats.')},
+ update:(dt,t)=>{riverMat.uniforms.t.value=t;riverMat.uniforms.spd.value=.7+wet*.9;seaMat.uniforms.t.value=t;
+  if(playing){const u=dropC%1.3;const slow=u<.33?1:u<1?.55:1.1;dropC+=dt*.035*slow*(cycleOn?1:.6);if(!cycleOn&&dropC>=1)dropC=1}
+  dropPos(cycleOn?dropC%1.3:Math.min(dropC,1),drop3.position);dropCore.scale.setScalar(1+.12*Math.sin(t*5));dropL.show=true;
+  mist3.forEach((s,i)=>{const k=(t*.35+s.userData.ph)%1;s.position.set(fallP.x+Math.sin(s.userData.ph*3)*1.2,lerp(2.9,5.2,k),fallP.z+.6+Math.cos(s.userData.ph*2)*.8);s.material.opacity=(1-k)*.55*(.6+wet*.6)});
+  boats3.forEach((b,i)=>{const u=.5+((t*.008+i*.14)%.42);const p=RV.main.c.getPoint(u),q=RV.main.c.getPoint(Math.min(1,u+.004));b.position.set(p.x+(i-1)*.35,Math.max(PZ(p.z,p.x)-.18,0)+.05,p.z);b.lookAt(q.x,b.position.y,q.z);b.rotateY(-Math.PI/2)});
+  birds3.forEach(b=>{const d=b.userData,a=t*d.sp+d.ph;b.position.set(d.cx+Math.cos(a)*d.R,d.y+Math.sin(a*2)*.4,d.cz+Math.sin(a)*d.R);b.rotation.y=-a;const f=Math.sin(t*8+d.ph)*.6;d.l.rotation.z=f;d.r.rotation.z=-f});
+  if(rain3.visible){const a=rainG.attributes.position.array;for(let i=1;i<a.length;i+=3){a[i]-=dt*18;if(a[i]<0)a[i]=14}rainG.attributes.position.needsUpdate=true}
+  clouds3.forEach((c,i)=>c.position.x=-40+((i*11+t*.5)%80))},
+ ayah:{ref:[[16,15]],sn:B('সূরা আন-নাহল','Surah An-Nahl'),ar:'وَأَلۡقَىٰ فِي ٱلۡأَرۡضِ رَوَٰسِيَ أَن تَمِيدَ بِكُمۡ وَأَنۡهَٰرٗا وَسُبُلٗا لَّعَلَّكُمۡ تَهۡتَدُونَ',bn:'এবং তিনি পৃথিবীর উপর বোঝা রেখেছেন যে, কখনো যেন তা তোমাদেরকে নিয়ে হেলে-দুলে না পড়ে এবং নদী ও পথ তৈরী করেছেন, যাতে তোমরা পথ প্রদর্শিত হও।',en:'And He has cast into the earth firmly set mountains, lest it shift with you, and [made] rivers and roads, that you may be guided.',think:B('পর্বত থেকে নদী, নদী থেকে সাগর, সাগর থেকে মেঘ, মেঘ থেকে আবার বৃষ্টি — আল্লাহ সব কত সুন্দর করে সাজিয়েছেন!','Mountains to rivers, rivers to the sea, the sea to clouds, and clouds to rain again — how beautifully Allah has arranged it all!')},
  quiz:[{q:B('নদীর পানি কোন দিকে যায়?','Which way does river water flow?'),o:[[svg('<rect width="80" height="80" rx="18" fill="#7fd0ff"/><path d="M8 20l22 6 10 20 32 14" fill="none" stroke="#2a6fd6" stroke-width="7" stroke-linecap="round"/><path d="M58 50l14 10-16 4" fill="#2a6fd6"/><path d="M0 66h80v14H0z" fill="#2f8fe8"/>'),B('সাগরের দিকে','To the sea'),1],[svg('<rect width="80" height="80" rx="18" fill="#7fd0ff"/><path d="M8 62l30-10 10-22 24-10" fill="none" stroke="#2a6fd6" stroke-width="7" stroke-linecap="round"/><path d="M62 14l12 4-10 10" fill="#2a6fd6"/><path d="M50 30l12-18 14 18z" fill="#9a8a7a"/>'),B('পর্বতের দিকে','Up the mountain')]]},
-       {q:B('কোনটা বাংলাদেশের নদী?','Which one is a river of Bangladesh?'),o:[[svg('<rect width="80" height="80" rx="18" fill="#57c46a"/><path d="M10 10c10 20 40 10 30 40s20 20 30 22" fill="none" stroke="#3aa0f0" stroke-width="9" stroke-linecap="round"/>'),B('পদ্মা','Padma'),1],[svg('<rect width="80" height="80" rx="18" fill="#7fd0ff"/><path d="M6 66L40 14l34 52z" fill="#9a8a7a" stroke="#1d1a4a" stroke-width="3"/>'),B('হিমালয়','Himalaya')],[svg('<rect width="80" height="80" rx="18" fill="#f0c46a"/><path d="M0 56q20-12 40 0t40 0v24H0z" fill="#e0a84a"/>'),B('সাহারা','Sahara')]]}]};
+       {q:B('নদীর বয়ে আনা মাটি জমে সাগরের কাছে কী তৈরি হয়?','What does the river\'s soil make near the sea?'),o:[[svg('<rect width="80" height="80" rx="18" fill="#2f8fe8"/><path d="M40 6v26" stroke="#7fd0ff" stroke-width="7"/><path d="M40 30L14 74h52z" fill="#57c46a" stroke="#1d1a4a" stroke-width="3"/><path d="M40 32l-14 40M40 32v40M40 32l14 40" stroke="#7fd0ff" stroke-width="3"/>'),B('ব-দ্বীপ','A delta'),1],[svg('<rect width="80" height="80" rx="18" fill="#7fd0ff"/><path d="M6 70L40 12l34 58z" fill="#9a8a7a" stroke="#1d1a4a" stroke-width="3"/><path d="M30 30l10-18 10 18-10-4z" fill="#fff"/>'),B('পর্বত','A mountain')],[svg('<rect width="80" height="80" rx="18" fill="#f0c46a"/><path d="M0 56q20-12 40 0t40 0v24H0z" fill="#e0a84a"/>'),B('মরুভূমি','A desert')]]}]};
 
 /* ---------- L4: six seasons ---------- */
 const G4=new THREE.Group();
@@ -585,7 +666,171 @@ const L4={id:'seasons',g:G4,icon:LIC.season,t:B('বাংলাদেশের 
  quiz:[{q:B('বাংলাদেশে কয়টি ঋতু?','How many seasons does Bangladesh have?'),o:[[4,4],[6,6,1],[2,2]]},
        {q:B('কোন ঋতুতে সবচেয়ে বেশি বৃষ্টি হয়?','Which season has the most rain?'),o:[[SEA[1].ic,SEA[1].n,1],[SEA[4].ic,SEA[4].n],[SEA[0].ic,SEA[0].n]]}]};
 
-boot({lessons:[L1,L2,L3,L4]});
+/* ---------- new icons ---------- */
+LIC.grid='<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#2f8fe8" stroke="#1d1a4a" stroke-width="2.5"/><ellipse cx="24" cy="24" rx="8" ry="18" fill="none" stroke="#fff" stroke-width="2"/><path d="M6 24h36" stroke="#ffc531" stroke-width="3"/><path d="M9 15h30M9 33h30" stroke="#fff" stroke-width="2"/></svg>';
+LIC.clock='<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#fff8e8" stroke="#1d1a4a" stroke-width="2.5"/><path d="M24 24V12M24 24l8 5" stroke="#1d1a4a" stroke-width="3" stroke-linecap="round"/><path d="M24 6a18 18 0 0 1 0 36z" fill="#1d1a4a" opacity=".18"/><circle cx="24" cy="24" r="2.5" fill="#ff6b5b"/></svg>';
+LIC.make='<svg viewBox="0 0 48 48"><path d="M4 30l12-14 8 8 6-6 14 12v12H4z" fill="#57c46a" stroke="#1d1a4a" stroke-width="2.5" stroke-linejoin="round"/><path d="M4 34h40M4 39h40" stroke="#a8744a" stroke-width="3"/><path d="M4 44h40" stroke="#ff7a3a" stroke-width="3"/></svg>';
+const SPACE_G={hemi:.55,dir:{pos:V(16,8,14),i:2.4},top:'#141a5a',bot:'#05041a',glow:.4,stars:true,bloom:.5};
+function gridGlobe(r){const g=new THREE.Group();const mat=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.42});
+ for(let la=-75;la<=75;la+=15){if(la===0)continue;const pts=[];for(let lo=-180;lo<=180;lo+=4)pts.push(ll(la,lo,r));g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),mat))}
+ for(let lo=-180;lo<180;lo+=15){if(lo===0)continue;const pts=[];for(let la=-90;la<=90;la+=4)pts.push(ll(la,lo,r));g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),mat))}return g}
+function latTube(lat,r,col,rad=.045){const pts=[];for(let lo=-180;lo<=180;lo+=3)pts.push(ll(lat,lo,r));return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true),120,rad,6,true),new THREE.MeshBasicMaterial({color:col}))}
+function lonTube(lon,r,col,rad=.045){const pts=[];for(let la=-90;la<=90;la+=3)pts.push(ll(la,lon,r));return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),90,rad,6),new THREE.MeshBasicMaterial({color:col}))}
+function pin(col){const g=new THREE.Group();const s=M(new THREE.SphereGeometry(.15,16,12),col,1.12);s.position.y=.34;const st=M(new THREE.CylinderGeometry(.03,.03,.34,6),0x1d1a4a,0);st.position.y=.17;g.add(s,st);return g}
+const degTxt=(lat,lon)=>{const a=Math.round(Math.abs(lat)),o=Math.round(Math.abs(lon));return B(`অক্ষাংশ ${bnD(a)}° ${lat>=0?'উত্তর':'দক্ষিণ'}, দ্রাঘিমাংশ ${bnD(o)}° ${lon>=0?'পূর্ব':'পশ্চিম'}`,`Latitude ${a}° ${lat>=0?'N':'S'}, longitude ${o}° ${lon>=0?'E':'W'}`)};
+const PLACES=[[23.8,90.4,B('ঢাকা','Dhaka')],[21.4,39.8,B('মক্কা','Makkah')],[24.5,39.6,B('মদিনা','Madinah')],[51.5,-.1,B('লন্ডন','London')],[30,31.2,B('কায়রো','Cairo')],[41,29,B('ইস্তাম্বুল','Istanbul')],[3.1,101.7,B('কুয়ালালামপুর','Kuala Lumpur')],[-6.2,106.8,B('জাকার্তা','Jakarta')],[35.7,139.7,B('টোকিও','Tokyo')],[40.7,-74,B('নিউ ইয়র্ক','New York')],[-33.9,151.2,B('সিডনি','Sydney')],[-23.5,-46.6,B('সাও পাওলো','São Paulo')],[28.6,77.2,B('দিল্লি','Delhi')],[39.9,116.4,B('বেইজিং','Beijing')],[-1.3,36.8,B('নাইরোবি','Nairobi')]];
+
+/* ---------- LL: latitude & longitude ---------- */
+const GL=new THREE.Group();
+const globeL=M(new THREE.SphereGeometry(5,96,64),toon(0xffffff,contTex,{gradientMap:mkGrad([150,215,255])}),1.02);globeL.userData.pick=true;GL.add(globeL);
+const atL=atmo(5.6,'#7fc4ff');atL.raycast=()=>{};GL.add(atL);
+const gridL=gridGlobe(5.03);globeL.add(gridL);
+const eqL=latTube(0,5.04,new THREE.Color(1.5,1.1,.2),.06);globeL.add(eqL);
+const trL=new THREE.Line(new THREE.BufferGeometry().setFromPoints([...Array(121)].map((_,i)=>ll(23.44,-180+i*3,5.045))),new THREE.LineDashedMaterial({color:0xff8a3d,dashSize:.22,gapSize:.14}));trL.computeLineDistances();globeL.add(trL);
+const pmL=lonTube(0,5.04,new THREE.Color(1.4,.3,.3),.05);globeL.add(pmL);
+const latRing=latTube(0,5.08,new THREE.Color(.4,1.4,1.2),.07);globeL.add(latRing);const merRing=lonTube(0,5.08,new THREE.Color(1.2,.5,1.5),.07);globeL.add(merRing);
+const anc=(lat,lon,r=5.3)=>{const a=new THREE.Object3D();a.position.copy(ll(lat,lon,r));globeL.add(a);return a};
+const labL=(a,t,c='')=>{const L=addLabel(a,t,c,0,GL);L.face=globeL;L.show=false;return L};
+const LLb={eq:labL(anc(0,60),B('বিষুবরেখা ০°','Equator 0°'),'big'),tr:labL(anc(23.44,75),B('কর্কটক্রান্তি রেখা','Tropic of Cancer')),pm:labL(anc(35,0),B('মূল মধ্যরেখা ০° (গ্রিনিচ)','Prime meridian 0° (Greenwich)')),np:labL(anc(90,0,5.4),B('উত্তর মেরু ৯০°','North Pole 90°'),'big'),sp:labL(anc(-90,0,5.4),B('দক্ষিণ মেরু ৯০°','South Pole 90°'))};
+const latA=anc(0,90,5.35),merA=anc(20,0,5.35);const latLab=labL(latA,''),merLab=labL(merA,'');
+const dhP=pin(0xff4d4d);standOn(dhP,globeL,ll(23.8,90.4,5));const dhL2=addLabel(dhP,B('ঢাকা ২৩.৮° উ, ৯০.৪° পূ','Dhaka 23.8°N, 90.4°E'),'big',0,GL);dhL2.face=globeL;dhL2.show=false;
+const mkP=new THREE.Group();{const k=M(new THREE.BoxGeometry(.24,.24,.24),0x1a1a1a,1.12);k.position.y=.12;const band=new THREE.Mesh(new THREE.BoxGeometry(.25,.03,.25),toon(0xffc531));band.position.y=.18;mkP.add(k,band)}standOn(mkP,globeL,ll(21.42,39.83,5));const mkL2=addLabel(mkP,B('মক্কা ২১.৪° উ, ৩৯.৮° পূ','Makkah 21.4°N, 39.8°E'),'big',0,GL);mkL2.face=globeL;mkL2.show=false;
+const tapP=pin(0x54b8ff);tapP.visible=false;globeL.add(tapP);const tapL=addLabel(tapP,'','',0,GL);tapL.face=globeL;
+let spinL=true,latAnim=0,merAnim=0;
+function setLatRing(la){latRing.geometry.dispose();const pts=[];for(let lo=-180;lo<=180;lo+=3)pts.push(ll(la,lo,5.08));latRing.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true),120,.07,6,true);latA.position.copy(ll(la,90,5.4));latLab.text=B(`${bnD(Math.round(Math.abs(la)))}° ${la>=0?'উত্তর':'দক্ষিণ'}`,`${Math.round(Math.abs(la))}° ${la>=0?'N':'S'}`)}
+function setMerRing(lo){merRing.rotation.y=0;merRing.geometry.dispose();const pts=[];for(let la=-90;la<=90;la+=3)pts.push(ll(la,lo,5.08));merRing.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),90,.07,6);merA.position.copy(ll(20,lo,5.4));merLab.text=B(`${bnD(Math.round(Math.abs(lo)))}° ${lo>=0?'পূর্ব':'পশ্চিম'}`,`${Math.round(Math.abs(lo))}° ${lo>=0?'E':'W'}`)}
+function faceL(lat,lon,dist=15){const v=ll(lat,lon,1).applyQuaternion(globeL.quaternion).normalize();flyTo(v.multiplyScalar(dist),V(0,0,0))}
+function showLL(o={}){Object.entries(LLb).forEach(([k,L])=>L.show=!!o[k]);eqL.visible=o.eqLine!==false;trL.visible=!!o.trLine;pmL.visible=o.pmLine!==false;latRing.visible=latLab.show=!!o.lat;merRing.visible=merLab.show=!!o.mer;dhL2.show=!!o.dh;mkL2.show=!!o.mk;if(!o.keepTap){tapP.visible=false;tapL.show=false}}
+function nearPlace(lat,lon){let best=null,bd=9;for(const p of PLACES){const d=Math.hypot(p[0]-lat,(p[1]-lon)*Math.cos(lat*Math.PI/180));if(d<bd){bd=d;best=p}}return best}
+function goLL(lat,lon,name){spinL=false;tapP.visible=true;standOn(tapP,globeL,ll(lat,lon,5));tapL.text=degTxt(lat,lon);tapL.show=true;faceL(lat,lon,15);blip(760);const d=degTxt(lat,lon);setCap(name?{bn:name.bn+' — '+d.bn,en:name.en+' — '+d.en}:d,true)}
+function tapLL(r){const h=r.intersectObject(globeL,false)[0];if(!h)return;const lon=h.uv.x*360-180,lat=h.uv.y*180-90;spinL=false;tapP.visible=true;standOn(tapP,globeL,ll(lat,lon,5));tapL.text=degTxt(lat,lon);tapL.show=true;blip(760);
+ const d=degTxt(lat,lon),np=Math.abs(lat)>80?(lat>0?B('উত্তর মেরু','the North Pole'):B('দক্ষিণ মেরু','the South Pole')):null,pl=nearPlace(lat,lon);
+ const extra=np?{bn:' এটা '+np.bn+'র কাছে!',en:' This is near '+np.en+'!'}:pl?{bn:' কাছেই আছে '+pl[2].bn+'।',en:' Near '+pl[2].en+'.'}:Math.abs(lat)<8?{bn:' বিষুবরেখার কাছে — এখানে সারা বছর গরম।',en:' Near the equator — hot all year.'}:{bn:'',en:''};
+ setCap({bn:d.bn+'।'+extra.bn,en:d.en+'.'+extra.en},true)}
+const LL={id:'latlong',g:GL,icon:LIC.grid,t:B('অক্ষাংশ ও দ্রাঘিমাংশ','Latitude & Longitude'),
+ env:{...SPACE_G,minD:8,maxD:40},
+ home:()=>flyTo(portrait()?V(0,4,26):V(0,3,17),V(0,0,0)),
+ enter:()=>{spinL=true;latAnim=0;merAnim=0;showLL({});globeL.rotation.y=0},
+ steps:[
+  {t:B('পৃথিবীতে কোনো জায়গা খুঁজে পেতে আমরা গ্লোবের গায়ে কাল্পনিক রেখার জাল আঁকি — ঠিক মাছ ধরার জালের মতো!','To find any place on Earth, we draw a net of imaginary lines on the globe — just like a fishing net!'),go:()=>{spinL=true;showLL({});LL.home()}},
+  {t:B('ঠিক মাঝখান দিয়ে পৃথিবীকে ঘিরে আছে বিষুবরেখা — ০°। এটা পৃথিবীকে উত্তর আর দক্ষিণ দুই ভাগ করে। বিষুবরেখার কাছে সারা বছর গরম।','Around the middle goes the equator — 0°. It cuts Earth into a north half and a south half. Near the equator it is hot all year.'),go:()=>{spinL=true;showLL({eq:1});flyTo(V(0,2,16),V(0,0,0))}},
+  {t:B('বিষুবরেখার সমান্তরালে পূর্ব-পশ্চিমে যে রেখাগুলো, সেগুলো অক্ষরেখা। উত্তরে গুনতে গুনতে মেরুতে গিয়ে হয় ৯০°। এটাই অক্ষাংশ।','Lines that run east–west, parallel to the equator, are lines of latitude. Count up going north until 90° at the pole. That number is the latitude.'),go:()=>{spinL=true;latAnim=1;showLL({lat:1,np:1});flyTo(V(4,9,14),V(0,0,0))}},
+  {t:B('আর উত্তর মেরু থেকে দক্ষিণ মেরু পর্যন্ত যে রেখাগুলো, সেগুলো দ্রাঘিমারেখা। লন্ডনের গ্রিনিচ দিয়ে যায় ০°, পূর্বে-পশ্চিমে ১৮০° পর্যন্ত। এটাই দ্রাঘিমাংশ।','Lines that run from the North Pole to the South Pole are lines of longitude. 0° goes through Greenwich in London, up to 180° east or west. That number is the longitude.'),go:()=>{spinL=false;merAnim=1;showLL({mer:1,pm:1});faceL(25,10,15)}},
+  {t:B('ঢাকা আছে ২৩.৮° উত্তর আর ৯০.৪° পূর্বে। দেখো, কর্কটক্রান্তি রেখা বাংলাদেশের ঠিক মাঝখান দিয়ে গেছে!','Dhaka is at 23.8° north and 90.4° east. Look — the Tropic of Cancer goes right through the middle of Bangladesh!'),go:()=>{spinL=false;showLL({dh:1,tr:1,trLine:1});faceL(24,90,12)}},
+  {t:B('মক্কা আছে ২১.৪° উত্তর আর ৩৯.৮° পূর্বে। আল-বিরুনীর মতো মুসলিম বিজ্ঞানীরা অক্ষাংশ-দ্রাঘিমাংশ হিসাব করে দূর দেশ থেকে কিবলার দিক বের করতেন।','Makkah is at 21.4° north and 39.8° east. Muslim scientists like al-Biruni used latitude and longitude to work out the qibla direction from faraway lands.'),go:()=>{spinL=false;showLL({mk:1,dh:1});faceL(23,62,14)}},
+  {t:B('এবার তুমি! গ্লোবের যেকোনো জায়গায় ছুঁয়ে দাও — তার অক্ষাংশ আর দ্রাঘিমাংশ দেখো। নিচের বোতামে বিখ্যাত জায়গায় যাও।','Your turn! Tap anywhere on the globe to see its latitude and longitude. Use the buttons to jump to famous places.'),
+   go:()=>{spinL=false;showLL({});LL.home();tray([{ic:LIC.globe,t:B('ঢাকা','Dhaka'),on:()=>goLL(23.8,90.4,B('ঢাকা','Dhaka'))},{ic:LIC.globe,t:B('মক্কা','Makkah'),on:()=>goLL(21.4,39.8,B('মক্কা','Makkah'))},{ic:LIC.grid,t:B('বিষুবরেখা','Equator'),on:()=>goLL(0,20,B('বিষুবরেখা','The equator'))},{ic:LIC.grid,t:B('উত্তর মেরু','North Pole'),on:()=>goLL(89,0,B('উত্তর মেরু','The North Pole'))},{ic:LIC.grid,t:B('গ্রিনিচ','Greenwich'),on:()=>goLL(51.5,0,B('গ্রিনিচ, লন্ডন','Greenwich, London'))}])},keepTray:true,hint:B('গ্লোবে ট্যাপ করো • ঘোরাও','Tap the globe • drag to turn')}],
+ onTap:r=>tapLL(r),
+ update:(dt,t)=>{if(spinL&&playing)globeL.rotation.y+=dt*.1;
+  if(latRing.visible&&playing){latAnim=(latAnim+dt*.11)%2;const k=latAnim<1?latAnim:2-latAnim;const la=Math.round(ease(k)*90);if(la!==setLatRing.l){setLatRing.l=la;setLatRing(la)}}
+  if(merRing.visible&&playing){merAnim=(merAnim+dt*.08)%2;const k=merAnim<1?merAnim:2-merAnim;const lo=Math.round(-90+ease(k)*180);if(lo!==setMerRing.l){setMerRing.l=lo;setMerRing(lo)}}},
+ ayah:{ref:[[2,115]],sn:B('সূরা আল-বাকারা','Surah Al-Baqarah'),ar:'وَلِلَّهِ ٱلۡمَشۡرِقُ وَٱلۡمَغۡرِبُۚ فَأَيۡنَمَا تُوَلُّواْ فَثَمَّ وَجۡهُ ٱللَّهِۚ إِنَّ ٱللَّهَ وَٰسِعٌ عَلِيمٞ',bn:'পূর্ব ও পশ্চিম আল্লারই। অতএব, তোমরা যেদিকেই মুখ ফেরাও, সেদিকেই আল্লাহ বিরাজমান। নিশ্চয় আল্লাহ সর্বব্যাপী, সর্বজ্ঞ।',en:'And to Allah belongs the east and the west. So wherever you [might] turn, there is the Face of Allah. Indeed, Allah is all-Encompassing and Knowing.',think:B('পূর্ব-পশ্চিম, উত্তর-দক্ষিণ — পৃথিবীর সব দিক আল্লাহর। আমরা যেখানেই থাকি, তিনি আমাদের দেখেন।','East and west, north and south — every direction belongs to Allah. Wherever we are, He sees us.')},
+ quiz:[{q:B('পৃথিবীর মাঝখান দিয়ে যাওয়া রেখার নাম কী?','What is the line around the middle of Earth called?'),o:[[svg('<rect width="80" height="80" rx="18" fill="#141a5a"/><circle cx="40" cy="40" r="28" fill="#2f8fe8"/><path d="M12 40h56" stroke="#ffc531" stroke-width="6"/>'),B('বিষুবরেখা','The equator'),1],[svg('<rect width="80" height="80" rx="18" fill="#141a5a"/><circle cx="40" cy="40" r="28" fill="#2f8fe8"/><path d="M40 12v56" stroke="#ff5b5b" stroke-width="6"/>'),B('মূল মধ্যরেখা','The prime meridian')]]},
+       {q:B('উত্তর মেরুর অক্ষাংশ কত?','What is the latitude of the North Pole?'),o:[[0,B('০°','0°')],[90,B('৯০°','90°'),1],[180,B('১৮০°','180°')]]}]};
+
+/* ---------- LT: time zones ---------- */
+const GT=new THREE.Group();
+const globeT=M(new THREE.SphereGeometry(5,96,64),toon(0xffffff,contTex,{gradientMap:mkGrad([40,120,255])}),1.02);globeT.userData.pick=true;GT.add(globeT);
+const atT=atmo(5.6,'#7fc4ff');atT.raycast=()=>{};GT.add(atT);
+const bandsT=new THREE.Group();for(let i=0;i<24;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(5.035,6,24,(i/24)*TAU,TAU/24,.02,Math.PI-.04),new THREE.MeshBasicMaterial({color:new THREE.Color().setHSL(i/24,.85,.6),transparent:true,opacity:.3,depthWrite:false}));m.rotation.y=-Math.PI/2;bandsT.add(m)}globeT.add(bandsT);
+const sunT=makeSun(2.2);sunT.position.set(34,0,0);GT.add(sunT);
+const dawnT=new THREE.Mesh(new THREE.TorusGeometry(5.09,.07,8,90,Math.PI),new THREE.MeshBasicMaterial({color:new THREE.Color(1.6,1.1,.3)}));dawnT.rotation.y=Math.PI/2;dawnT.rotation.z=Math.PI/2;GT.add(dawnT);
+const dawnA=new THREE.Object3D();dawnA.position.set(0,0,5.6);GT.add(dawnA);const dawnL=addLabel(dawnA,B('এখানে এখন ফজর','Fajr is happening here'),'big',0,GT);dawnL.show=false;
+const CITY=[{n:B('ঢাকা','Dhaka'),lat:23.8,lon:90.4,z:6,c:0xff4d4d},{n:B('মক্কা','Makkah'),lat:21.4,lon:39.8,z:3,c:0x1a1a1a},{n:B('লন্ডন','London'),lat:51.5,lon:-.1,z:0,c:0x54b8ff},{n:B('নিউ ইয়র্ক','New York'),lat:40.7,lon:-74,z:-5,c:0x57c46a},{n:B('টোকিও','Tokyo'),lat:35.7,lon:139.7,z:9,c:0xffc531}];
+CITY.forEach(c=>{const p=pin(c.c);p.userData.pick=true;p.userData.city=c;standOn(p,globeT,ll(c.lat,c.lon,5));c.p=p;c.L=addLabel(p,c.n,'',0,GT);c.L.face=globeT});
+let utc=6,autoT=true;
+const hm=h=>{h=((h%24)+24)%24;const H=Math.floor(h),m=Math.floor((h-H)*60/5)*5;return [H,m]};
+const partBn=H=>H<4?'রাত':H<6?'ভোর':H<12?'সকাল':H<15?'দুপুর':H<18?'বিকেল':H<19?'সন্ধ্যা':'রাত';
+const partEn=H=>H<12?'AM':'PM';
+const tStr=h=>{const [H,m]=hm(h);const h12=H%12||12,mm=String(m).padStart(2,'0');return B(`${partBn(H)} ${bnD(h12)}:${bnD(mm)}`,`${h12}:${mm} ${partEn(H)}`)};
+function setUTC(v){utc=((v%24)+24)%24;const lonS=(12-utc)*15;const p=(lonS+180)/360*TAU;globeT.rotation.y=Math.PI-p}
+function tapT(r){const p=pickIn(CITY.map(c=>c.p));if(!p)return;const c=p.obj.userData.city;const s=tStr(utc+c.z);blip(760);setCap({bn:c.n.bn+'-এ এখন '+s.bn+'।',en:'In '+c.n.en+' it is now '+s.en+'.'},true)}
+function drawClocks(x,w,h){x.clearRect(0,0,w,h);const n=CITY.length,cw=w/n,R=Math.min(cw*.36,h*.3);
+ CITY.forEach((c,i)=>{const cx=cw*(i+.5),cy=h*.42;const [H,m]=hm(utc+c.z);const day=H>=6&&H<18;x.fillStyle=day?'#fff3c4':'#22285e';x.beginPath();x.arc(cx,cy,R,0,TAU);x.fill();x.lineWidth=3;x.strokeStyle='#1d1a4a';x.stroke();
+  const col=day?'#1d1a4a':'#fff8e8';x.strokeStyle=col;x.lineCap='round';const ha=((H%12)+m/60)/12*TAU-Math.PI/2,ma=m/60*TAU-Math.PI/2;
+  x.lineWidth=4;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(ha)*R*.5,cy+Math.sin(ha)*R*.5);x.stroke();x.lineWidth=2.5;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(ma)*R*.78,cy+Math.sin(ma)*R*.78);x.stroke();
+  x.fillStyle='#ff6b5b';x.beginPath();x.arc(cx,cy,3,0,TAU);x.fill();x.fillStyle='#1d1a4a';x.font=`700 ${Math.round(Math.min(15,cw*.2))}px "Baloo Da 2",sans-serif`;x.textAlign='center';x.fillText(T(c.n),cx,h*.88)});
+ const d=tStr(utc+6);return {big:{bn:'ঢাকা: '+d.bn,en:'Dhaka: '+d.en},sm:B('প্রতি ১৫° = ১ ঘণ্টা','Every 15° = 1 hour')}}
+const LT={id:'time',g:GT,icon:LIC.clock,t:B('সময়ের হিসাব — টাইম জোন','Telling Time Around the World'),
+ env:{...SPACE_G,hemi:.12,dir:{pos:V(40,0,0),i:3},minD:8,maxD:40},
+ home:()=>flyTo(portrait()?V(6,10,26):V(5,7,16),V(0,0,0)),
+ enter:()=>{autoT=true;setUTC(6);bandsT.visible=false;dawnT.visible=false;dawnL.show=false},
+ inset:{h:B('পৃথিবীর ঘড়ি','World clocks'),draw:drawClocks},
+ slider:{l:svg('<rect width="80" height="80" rx="18" fill="#22285e"/><path d="M50 20a22 22 0 1 0 12 36 18 18 0 0 1-12-36z" fill="#fff3c4"/>'),r:IC.sun,bg:'linear-gradient(90deg,#22285e,#ff9a5c 25%,#ffd84d 50%,#ff9a5c 75%,#22285e)',input:v=>{autoT=false;setUTC(v*24)},value:()=>utc/24},
+ steps:[
+  {t:B('পৃথিবী লাটিমের মতো ঘোরে — একবার পুরো ঘুরতে ২৪ ঘণ্টা লাগে। সূর্যের দিকে যে পাশ, সেখানে দিন; উল্টো পাশে রাত।','Earth spins like a top — one full turn takes 24 hours. The side facing the Sun has day; the other side has night.'),go:()=>{autoT=true;bandsT.visible=false;dawnT.visible=false;dawnL.show=false;LT.home()}},
+  {t:B('পৃথিবী গোল — চারপাশে ৩৬০°। ২৪ ঘণ্টায় ৩৬০° ঘোরে, তাহলে ১ ঘণ্টায় ৩৬০ ÷ ২৪ = ১৫°! প্রতিটা রঙিন ফালি ১ ঘণ্টার সমান।','Earth is round — 360° all the way around. It turns 360° in 24 hours, so in 1 hour it turns 360 ÷ 24 = 15°! Each coloured slice is one hour.'),go:()=>{autoT=true;bandsT.visible=true;dawnT.visible=false;flyTo(V(0,16,10),V(0,0,0))}},
+  {t:B('পৃথিবী পশ্চিম থেকে পূর্বে ঘোরে, তাই পূর্বের দেশে সূর্য আগে ওঠে। ঢাকা মক্কার চেয়ে প্রায় ৫০° পূর্বে — ৫০ ÷ ১৫ ≈ ৩ ঘণ্টা। তাই ঢাকায় দুপুর ১২টা হলে মক্কায় সকাল ৯টা!','Earth turns from west to east, so the Sun rises first in the east. Dhaka is about 50° east of Makkah — 50 ÷ 15 ≈ 3 hours. So when it is 12 noon in Dhaka, it is 9 in the morning in Makkah!'),go:()=>{autoT=false;setUTC(6);bandsT.visible=true;flyTo(V(9,6,12),V(0,1,0))}},
+  {t:B('হিসাব করো! ঢাকায় এখন রাত ৯টা। মক্কায় কয়টা বাজে?','Work it out! It is 9 at night in Dhaka. What time is it in Makkah?'),go:()=>{autoT=false;setUTC(15);bandsT.visible=true;
+   const ans=ok=>()=>{if(ok){blip(880,.3);setCap(B('ঠিক! ৯ − ৩ = ৬। মক্কায় এখন সন্ধ্যা ৬টা — মাগরিবের সময়ের কাছাকাছি।','Right! 9 − 3 = 6. It is 6 in the evening in Makkah — close to Maghrib time.'),true)}else{blip(300,.2,'triangle');setCap(B('আবার ভাবো — মক্কা ঢাকার ৩ ঘণ্টা পেছনে।','Think again — Makkah is 3 hours behind Dhaka.'),true)}};
+   tray([{ic:LIC.clock,t:B('সন্ধ্যা ৬টা','6 PM'),on:ans(1)},{ic:LIC.clock,t:B('রাত ১২টা','12 midnight'),on:ans(0)},{ic:LIC.clock,t:B('রাত ৯টা','9 PM'),on:ans(0)}])},keepTray:true},
+  {t:B('মজার কথা: পৃথিবী ঘুরছে বলে কোথাও না কোথাও সবসময় ভোর হচ্ছে — সোনালি রেখাটা দেখো। তাই পৃথিবীর কোথাও না কোথাও সবসময় ফজরের আজান হচ্ছে!','Fun fact: because Earth keeps turning, it is always dawn somewhere — watch the golden line. So somewhere on Earth, the Fajr adhan is always being called!'),go:()=>{autoT=true;bandsT.visible=false;dawnT.visible=true;dawnL.show=true;flyTo(portrait()?V(-6,8,24):V(-5,6,15),V(0,0,0))}},
+  {t:B('এবার তুমি! স্লাইডার টেনে পৃথিবী ঘোরাও আর ঘড়িগুলো দেখো। কোনো শহরের পিনে ছুঁলে সেখানকার সময় শুনবে।','Your turn! Drag the slider to turn the Earth and watch the clocks. Tap a city pin to hear its time.'),go:()=>{autoT=false;bandsT.visible=false;dawnT.visible=false;dawnL.show=false;LT.home()},hint:B('স্লাইডার টানো • শহরে ট্যাপ করো','Drag the slider • tap a city')}],
+ onTap:r=>tapT(r),
+ update:(dt,t)=>{if(autoT&&playing)setUTC(utc+dt*.9);sunT.userData.core&&(sunT.userData.core.rotation.y+=dt*.05)},
+ ayah:{ref:[[36,37]],sn:B('সূরা ইয়াসীন','Surah Ya-Sin'),ar:'وَءَايَةٞ لَّهُمُ ٱلَّيۡلُ نَسۡلَخُ مِنۡهُ ٱلنَّهَارَ فَإِذَا هُم مُّظۡلِمُونَ',bn:'তাদের জন্যে এক নিদর্শন রাত্রি, আমি তা থেকে দিনকে অপসারিত করি, তখনই তারা অন্ধকারে থেকে যায়।',en:'And a sign for them is the night. We remove from it [the light of] day, so they are [left] in darkness.',think:B('দিন আর রাত পালা করে আসে — একটুও দেরি হয় না। আল্লাহর এই নিখুঁত ঘড়ি দেখেই আমরা নামাজের সময় হিসাব করি।','Day and night take turns and are never late. We use Allah\'s perfect clock to work out our salah times.')},
+ quiz:[{q:B('পৃথিবী ১ ঘণ্টায় কত ডিগ্রি ঘোরে?','How many degrees does Earth turn in 1 hour?'),o:[[15,B('১৫°','15°'),1],[24,B('২৪°','24°')],[60,B('৬০°','60°')]]},
+       {q:B('ঢাকায় দুপুর ১২টা হলে মক্কায় কয়টা?','When it is 12 noon in Dhaka, what time is it in Makkah?'),o:[[9,B('সকাল ৯টা','9 AM'),1],[3,B('বিকেল ৩টা','3 PM')],[12,B('দুপুর ১২টা','12 noon')]]}]};
+
+/* ---------- LG: how land is made ---------- */
+const GG=new THREE.Group();
+const BW=28,BD=18,NX=140,NZ=90;
+const landG=new THREE.PlaneGeometry(BW,BD,NX,NZ);landG.rotateX(-Math.PI/2);landG.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(landG.attributes.position.count*3),3));
+const land=new THREE.Mesh(landG,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95}));GG.add(land);
+const WR=26;const mkWall=(n)=>{const g=new THREE.PlaneGeometry(1,1,n,WR);g.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count*3),3));return g};
+const wallF=new THREE.Mesh(mkWall(NX),new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}));GG.add(wallF);
+const wallR=new THREE.Mesh(mkWall(NZ),new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}));GG.add(wallR);
+const seaG=new THREE.Mesh(new THREE.BoxGeometry(BW,1,BD),new THREE.MeshStandardMaterial({color:0x1866d0,emissive:0x0a2a60,transparent:true,opacity:.72,roughness:.35,depthWrite:false}));GG.add(seaG);
+const LAY=['#8a5a3a','#d9a066','#c07a4a','#ecc890','#a8744a','#d4b080','#9c6b4a','#e0b276'].map(c=>new THREE.Color(c));const MAG=new THREE.Color('#ff7a3a');
+let gMode=0,gK=0,gAuto=false;
+function hG(x,z,k,mode){if(mode===0){const r=Math.exp(-Math.pow(x/(2.2+1.2*k),2));return .6+(fbm(x*.3,z*.3,3)-.5)*.3+k*r*(4.6+3.2*ridgeN(z*.22+4,x*.25))}
+ if(mode===1){const r=Math.hypot(x,z);let h=-2.6+(fbm(x*.25,z*.25,3)-.5)*.6;const cone=Math.pow(Math.max(0,1-r/(5+2.2*k)),1.35);h+=k*9.2*cone;h-=k*1.4*Math.exp(-Math.pow(r/1.1,2));return h}
+ let h=z<-3?1.1+(fbm(x*.3,z*.3,3)-.5)*.3:lerp(1.1,-1.8,sst(-3,3,z));const fz=z+3,ang=Math.atan2(x,fz),rr=Math.hypot(x,fz);
+ if(fz>0){const reach=1+11*k;const fan=sst(reach,reach-2.5,rr)*sst(1.15,.7,Math.abs(ang));h=Math.max(h,lerp(h,.45+(fbm(x*.5,z*.5,3)-.5)*.18,fan))}
+ const ch=[-.62,0,.62].map(a=>Math.abs(Math.sin(ang-a))*rr).reduce((a,b)=>Math.min(a,b));if(fz>0&&rr<1+11*k)h=Math.min(h,lerp(-.25,h,sst(.25,.7,ch)));if(z<-2.6)h=Math.min(h,lerp(-.3,h,sst(.35,.9,Math.abs(x))));return h}
+function colG(c,x,z,h,k,mode){if(mode===1){if(h<-.05)c.set('#4a3a36').lerp(new THREE.Color('#2a2422'),.3);else if(h<.35)c.set('#ecdca4');else{c.set('#3c302c');const g=clamp((k-.7)/.3,0,1);c.lerp(new THREE.Color(fbm(x,z,2)>.5?'#57c46a':'#3fa85a'),g*sst(.4,1.2,h)*(h<4.5?1:.3))}if(k<.92&&Math.hypot(x,z)<1.5&&h>0)c.lerp(MAG,.8);return}
+ if(mode===0){c.set(fbm(x*.4,z*.4,2)>.5?'#63c45c':'#4fae52');if(x>0)c.lerp(new THREE.Color('#9ad86c'),.25);if(h>2.6)c.lerp(new THREE.Color('#8a7d70'),sst(2.6,4,h));if(h>5.2)c.lerp(new THREE.Color('#f6f9ff'),sst(5.2,6,h));return}
+ if(h<-.05)c.set('#b8a27a');else if(h<.4&&z>-3)c.set('#7ea85a').lerp(new THREE.Color('#c8b48a'),.35);else c.set('#57b85a')}
+function wallCol(c,top,y,mode){if(y<-4.3&&mode!==1){c.copy(MAG);return}c.copy(LAY[((Math.floor((top-y)/.62)%LAY.length)+LAY.length)%LAY.length])}
+function buildG(){const k=gK,mode=gMode,p=landG.attributes.position,col=landG.attributes.color,c=new THREE.Color();
+ for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=hG(x,z,k,mode);p.setY(i,h);colG(c,x,z,h,k,mode);col.setXYZ(i,c.r,c.g,c.b)}p.needsUpdate=true;col.needsUpdate=true;landG.computeVertexNormals();
+ const doWall=(m,n,fx)=>{const g=m.geometry,P=g.attributes.position,C=g.attributes.color;for(let j=0;j<=WR;j++)for(let i=0;i<=n;i++){const idx=j*(n+1)+i,s=i/n;const [x,z]=fx(s);const top=hG(x,z,k,mode);const y=lerp(top,-5,j/WR);P.setXYZ(idx,x,y,z);wallCol(c,top,y,mode);
+   if(mode===1&&Math.hypot(x,z)<.9&&k<.92)c.lerp(MAG,.9);C.setXYZ(idx,c.r,c.g,c.b)}P.needsUpdate=true;C.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere()};
+ doWall(wallF,NX,s=>[-BW/2+s*BW,BD/2]);doWall(wallR,NZ,s=>[BW/2,BD/2-s*BD]);
+ seaG.visible=mode!==0;seaG.scale.y=5;seaG.position.y=-2.5+.02;lavaG.visible=mode===1&&k>.03&&k<.93;if(lavaG.visible)lavaG.position.y=hG(0,0,k,1)+.6;
+ palmsG.forEach((p,i)=>{p.visible=mode===1&&k>.86+i*.02;if(p.visible){const a=i*2.1,r=3.2+i%2;const x=Math.cos(a)*r,z=Math.sin(a)*r;p.position.set(x,hG(x,z,k,1),z)}});
+ arrowsG.forEach((a,i)=>{a.visible=mode===0;a.position.x=(i?1:-1)*(10-k*3.5)});gYears()}
+const lavaG=glowSprite('rgba(255,140,60,1)',4);GG.add(lavaG);
+const lavaP=[];for(let i=0;i<40;i++){const s=M(new THREE.SphereGeometry(.12,8,6),0xff6a2a,0);s.material=new THREE.MeshBasicMaterial({color:new THREE.Color(2,.7,.2)});s.userData={v:V(0,0,0),t:rnd()*2};lavaG.add(s);lavaP.push(s)}
+const palmsG=[0,1,2,3,4].map(()=>{const p=palm(.5);GG.add(p);return p});
+const arrowsG=[0,1].map(i=>{const g=new THREE.Group();const sh=M(new THREE.CylinderGeometry(.35,.35,3,12),0xffc531,1.08);sh.rotation.z=Math.PI/2;const hd=M(new THREE.ConeGeometry(.8,1.4,16),0xffc531,1.08);hd.rotation.z=i?Math.PI/2:-Math.PI/2;hd.position.x=i?-2:2;g.add(sh,hd);g.position.set(0,2.5,BD/2+1.2);GG.add(g);return g});
+const sedG=new THREE.BufferGeometry();{const a=new Float32Array(160*3);sedG.setAttribute('position',new THREE.BufferAttribute(a,3))}const sedP=new THREE.Points(sedG,new THREE.PointsMaterial({color:0x8a5a32,size:.22}));sedP.frustumCulled=false;GG.add(sedP);const sedT=[...Array(160)].map(()=>({t:rnd(),c:Math.floor(rnd()*3)}));
+const yrsTxt=()=>{const max=[5e7,1e6,1e4][gMode],v=gK*max;if(gMode===0){const c=v/1e7;return B(`প্রায় ${bnD(c.toFixed(1))} কোটি বছর`,`about ${Math.round(v/1e6)} million years`)}if(gMode===1){const l=v/1e5;return B(`প্রায় ${bnD(l.toFixed(1))} লক্ষ বছর`,`about ${(v/1e6).toFixed(2)} million years`)}return B(`প্রায় ${bnD(Math.round(v/100)*100)} বছর`,`about ${Math.round(v/100)*100} years`)};
+function gYears(){}
+function setGMode(m,k=0,auto=false){gMode=m;gK=k;gAuto=auto;buildG()}
+const GNAME=[B('পর্বত তৈরি','Making mountains'),B('আগ্নেয় দ্বীপ','Volcano island'),B('নদীর ব-দ্বীপ','River delta')];
+const LG={id:'landmake',g:GG,icon:LIC.make,t:B('জমি কীভাবে তৈরি হয়','How Land Is Made'),
+ env:{...DAY,minD:10,maxD:70,maxP:1.45},
+ home:()=>flyTo(portrait()?V(22,26,44):V(18,17,30),V(0,0,0)),
+ enter:()=>{setGMode(0,0)},
+ inset:{h:B('সময় পেরিয়েছে','Time passed'),draw:(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle='#ffffff33';x.fillRect(12,h*.42,w-24,14);x.fillStyle=['#ffc531','#ff7a3a','#54b8ff'][gMode];x.fillRect(12,h*.42,(w-24)*gK,14);x.strokeStyle='#1d1a4a';x.lineWidth=2;x.strokeRect(12,h*.42,w-24,14);return {big:yrsTxt(),sm:GNAME[gMode]}}},
+ slider:{l:svg('<rect width="80" height="80" rx="18" fill="#7fd0ff"/><path d="M8 58h64" stroke="#57c46a" stroke-width="10"/>'),r:svg('<rect width="80" height="80" rx="18" fill="#7fd0ff"/><path d="M6 66l22-36 10 14 10-20 26 42z" fill="#8a7d70" stroke="#1d1a4a" stroke-width="3"/><path d="M38 44l10-20 6 10-6-2z" fill="#fff"/>'),bg:'linear-gradient(90deg,#9ad86c,#ffc531 50%,#ff7a3a)',input:v=>{gAuto=false;gK=v;buildG()},value:()=>gK},
+ steps:[
+  {t:B('আমাদের পায়ের নিচের মাটি অনেক স্তরে সাজানো — ঠিক কেকের মতো! পাশে তাকাও, রঙিন স্তরগুলো দেখো। একদম নিচে আছে গরম গলিত পাথর।','The ground under our feet is made of many layers — just like a cake! Look at the side and see the coloured layers. Right at the bottom is hot melted rock.'),go:()=>{setGMode(0,0);flyTo(V(6,6,26),V(0,-1,6))}},
+  {t:B('পৃথিবীর উপরের শক্ত খোলসটা কয়েকটা বিশাল টুকরোয় ভাগ করা — এদের বলে প্লেট। প্লেটগুলো খুব খুব ধীরে নড়ে, নখ যত ধীরে বাড়ে প্রায় তত ধীরে!','Earth\'s hard outer shell is broken into a few giant pieces called plates. The plates move very, very slowly — about as slowly as your fingernails grow!'),go:()=>{setGMode(0,.05);LG.home()}},
+  {t:B('দুটো প্লেট যখন একে অন্যকে ধাক্কা দেয়, মাঝখানের মাটি ভাঁজ হয়ে উপরে উঠে যায় — এভাবেই পর্বত তৈরি হয়! হিমালয় পর্বত এভাবেই তৈরি হয়েছে।','When two plates push into each other, the land in the middle folds and rises up — that is how mountains are made! The Himalaya mountains were made this way.'),go:()=>{setGMode(0,0,true);flyTo(V(14,13,24),V(0,1.5,0))}},
+  {t:B('সাগরের তলায় আগ্নেয়গিরি থেকে গরম গলিত পাথর — লাভা — বের হয়। লাভা ঠান্ডা হয়ে জমতে জমতে একসময় পানির উপরে উঠে দ্বীপ হয়ে যায়। তারপর গাছ জন্মায়!','Under the sea, a volcano pushes out hot melted rock called lava. The lava cools and piles up until one day it rises above the water as an island. Then plants grow!'),go:()=>{setGMode(1,0,true);flyTo(V(14,12,24),V(0,1,0))}},
+  {t:B('নদী পাহাড় থেকে মাটি আর বালু বয়ে আনে। সাগরে পৌঁছে সেই মাটি জমে জমে নতুন জমি তৈরি হয় — ব-দ্বীপ। আমাদের বাংলাদেশের বেশিরভাগ জমি এভাবেই তৈরি!','Rivers carry mud and sand down from the mountains. At the sea the mud settles and builds new land — a delta. Most of our Bangladesh was made this way!'),go:()=>{setGMode(2,0,true);flyTo(V(10,15,22),V(0,0,2))}},
+  {t:B('এসব হতে হাজার হাজার, এমনকি লাখ লাখ বছর লাগে। এবার তুমি! একটা বেছে নাও আর স্লাইডার টেনে সময় এগিয়ে নাও।','All this takes thousands, even millions of years. Your turn! Pick one and drag the slider to move time forward.'),
+   go:()=>{setGMode(0,.6);LG.home();tray([{ic:LIC.make,t:GNAME[0],on:()=>setGMode(0,0,true)},{ic:LIC.land,t:GNAME[1],on:()=>setGMode(1,0,true)},{ic:LIC.river,t:GNAME[2],on:()=>setGMode(2,0,true)}],0)},keepTray:true,hint:B('বেছে নাও • স্লাইডার টানো','Pick one • drag the slider')}],
+ update:(dt,t)=>{if(gAuto&&playing&&gK<1){gK=Math.min(1,gK+dt*.11);buildG()}
+  if(lavaG.visible){lavaG.material.opacity=.7+.3*Math.sin(t*9);lavaP.forEach(s=>{const d=s.userData;d.t+=dt;if(d.t>1.4||s.position.y<-1){d.t=0;s.position.set(0,0,0);d.v.set((rnd()-.5)*3,4+rnd()*3,(rnd()-.5)*3)}d.v.y-=dt*9;s.position.addScaledVector(d.v,dt)})}
+  sedP.visible=gMode===2&&gK<1&&gK>0;if(sedP.visible){const a=sedG.attributes.position.array;sedT.forEach((s,i)=>{s.t+=dt*.25;if(s.t>1){s.t=0;s.c=Math.floor(rnd()*3)}const ang=[-.62,0,.62][s.c],L=1+11*gK;let x,z;if(s.t<.4){x=0;z=lerp(-9,-3,s.t/.4)}else{const r=(s.t-.4)/.6*L;x=Math.sin(ang)*r;z=-3+Math.cos(ang)*r}a[i*3]=x+(rnd()-.5)*.2;a[i*3+1]=Math.max(hG(x,z,gK,2),0)+.12;a[i*3+2]=z});sedG.attributes.position.needsUpdate=true}},
+ ayah:{ref:[[13,3]],sn:B('সূরা আর-রা\'দ','Surah Ar-Ra\'d'),ar:'وَهُوَ ٱلَّذِي مَدَّ ٱلۡأَرۡضَ وَجَعَلَ فِيهَا رَوَٰسِيَ وَأَنۡهَٰرٗاۖ وَمِن كُلِّ ٱلثَّمَرَٰتِ جَعَلَ فِيهَا زَوۡجَيۡنِ ٱثۡنَيۡنِۖ يُغۡشِي ٱلَّيۡلَ ٱلنَّهَارَۚ إِنَّ فِي ذَٰلِكَ لَأٓيَٰتٖ لِّقَوۡمٖ يَتَفَكَّرُونَ',bn:'তিনিই ভুমন্ডলকে বিস্তৃত করেছেন এবং তাতে পাহাড় পর্বত ও নদ-নদী স্থাপন করেছেন এবং প্রত্যেক ফলের মধ্যে দু’দু প্রকার সৃষ্টি করে রেখেছেন। তিনি দিনকে রাত্রি দ্বারা আবৃত করেন। এতে তাদের জন্যে নিদর্শণ রয়েছে, যারা চিন্তা করে।',en:'And it is He who spread the earth and placed therein firmly set mountains and rivers; and from all of the fruits He made therein two mates; He causes the night to cover the day. Indeed in that are signs for a people who give thought.',think:B('পর্বত, দ্বীপ আর নদীর জমি — আল্লাহ ধীরে ধীরে, নিখুঁতভাবে পৃথিবীকে আমাদের থাকার মতো করে বিছিয়ে দিয়েছেন।','Mountains, islands and river land — Allah spread out the earth slowly and perfectly so that we can live on it.')},
+ quiz:[{q:B('দুটো প্লেট ধাক্কা খেলে কী তৈরি হয়?','What forms when two plates push together?'),o:[[svg('<rect width="80" height="80" rx="18" fill="#7fd0ff"/><path d="M6 70L40 14l34 56z" fill="#8a7d70" stroke="#1d1a4a" stroke-width="3"/><path d="M30 30l10-16 10 16-10-4z" fill="#fff"/>'),B('পর্বত','Mountains'),1],[svg('<rect width="80" height="80" rx="18" fill="#7fd0ff"/><path d="M0 50q20-8 40 0t40 0v30H0z" fill="#2f8fe8"/>'),B('সাগর','A sea')]]},
+       {q:B('বাংলাদেশের বেশিরভাগ জমি কীভাবে তৈরি?','How was most of Bangladesh\'s land made?'),o:[[svg('<rect width="80" height="80" rx="18" fill="#2f8fe8"/><path d="M40 6v26" stroke="#7fd0ff" stroke-width="7"/><path d="M40 30L14 74h52z" fill="#57c46a" stroke="#1d1a4a" stroke-width="3"/>'),B('নদীর মাটি জমে','From river mud'),1],[svg('<rect width="80" height="80" rx="18" fill="#2f8fe8"/><path d="M14 74l20-44h12l20 44z" fill="#3c302c" stroke="#1d1a4a" stroke-width="3"/><circle cx="40" cy="22" r="8" fill="#ff7a3a"/>'),B('আগ্নেয়গিরি থেকে','From a volcano')]]}]};
+
+boot({lessons:[L1,LL,LT,LG,L2,L3,L4]});
 
 }
 </script>
