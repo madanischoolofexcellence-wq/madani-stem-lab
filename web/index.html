@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Madani STEM Lab</title>
+<meta name="description" content="Madani School of Excellence STEM Lab — 3D science lessons, hands-on projects, coding games and science films for Playgroup to Class 5, in Bangla and English.">
+<meta name="theme-color" content="#2b2a8c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{--ink:#1d1a4a;--cream:#fff8e8;--sun:#ffc531;--coral:#ff6b5b;--teal:#25c4a0;--sky:#54b8ff;--grape:#7b61ff;--leaf:#4cc35a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;font:17px/1.45 "Baloo Da 2",system-ui,sans-serif;color:var(--ink);background:var(--cream);overflow-x:clip}
+button,a{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+button{border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:linear-gradient(180deg,#2b2a8c 0%,#4a3fb8 55%,#7fd0ff 100%);color:#fff;position:relative;overflow:hidden;padding:14px 16px 0}
+.bar{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:21px;line-height:1.05}
+.logo svg{width:46px;height:46px;flex:none}
+.logo small{display:block;font-size:13px;font-weight:600;opacity:.85}
+.sp{flex:1}
+.pill{background:#ffffff26;border:2px solid #ffffff55;border-radius:999px;padding:6px 14px 3px;font-weight:800;min-height:44px;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.pill.sun{background:var(--sun);color:var(--ink);border-color:var(--sun)}
+.hero{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:end;gap:10px;padding-top:18px}
+.hero h1{font-size:clamp(32px,5.4vw,56px);line-height:1.05;margin:0 0 8px}
+.hero p{font-size:19px;margin:0 0 18px;max-width:34ch;opacity:.95}
+.hero .art{align-self:end}
+.hero .art svg{width:100%;height:auto;display:block}
+.cls{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:22px}
+.cls button{background:#fff;color:var(--ink);border-radius:999px;padding:7px 16px 4px;font-weight:800;min-height:44px;box-shadow:0 4px 0 #0003;font-size:16px}
+.cls button[aria-pressed=true]{background:var(--sun);transform:translateY(-2px)}
+.wave{display:block;width:100%;height:46px;margin-top:-1px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero .art{max-width:360px;margin:0 auto}.logo span{font-size:18px}.hero p{font-size:17px}}
+</style>
+<header class="top">
+  <div class="bar">
+    <a class="logo" href="./" aria-label="Madani STEM Lab home">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#fff8e8"/><ellipse cx="24" cy="26" rx="19" ry="7" fill="none" stroke="#ffc531" stroke-width="3" transform="rotate(-18 24 26)"/><path d="M24 7c5 9 12 15 12 23a12 12 0 0 1-24 0c0-8 7-14 12-23z" fill="#54b8ff" stroke="#1d1a4a" stroke-width="2.5"/><circle cx="20" cy="30" r="2" fill="#1d1a4a"/><circle cx="28" cy="30" r="2" fill="#1d1a4a"/><path d="M20.5 35q3.5 3 7 0" stroke="#1d1a4a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <span><b data-bn="মাদানী স্টেম ল্যাব" data-en="Madani STEM Lab">মাদানী স্টেম ল্যাব</b><small>Madani School of Excellence</small></span>
+    </a>
+    <span class="sp"></span>
+    <button class="pill" id="lang" aria-label="Change language">EN</button>
+    <a class="pill sun" id="apk" href="madani-stem-lab.apk" download><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 20h14" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-bn="অ্যাপ" data-en="App">অ্যাপ</span></a>
+  </div>
+  <div class="hero">
+    <div>
+      <h1 data-bn="চলো, আজ কী শিখব?" data-en="What shall we learn today?">চলো, আজ কী শিখব?</h1>
+      <p data-bn="৩ডি খেলা, হাতে-কলমে প্রজেক্ট, কোডিং আর বিজ্ঞানের ছবি — আর প্রতিটি পাঠের শেষে কুরআনের আয়াত।" data-en="3D games, hands-on projects, coding and science films — with a verse from the Quran at the end of every lesson.">৩ডি খেলা, হাতে-কলমে প্রজেক্ট, কোডিং আর বিজ্ঞানের ছবি — আর প্রতিটি পাঠের শেষে কুরআনের আয়াত।</p>
+      <div class="cls" id="cls" role="group" aria-label="Choose your class"></div>
+    </div>
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 420 300">
+        <circle cx="330" cy="70" r="38" fill="#ffc531"/><circle cx="330" cy="70" r="52" fill="#ffc531" opacity=".25"/>
+        <g fill="#fff">
+          <circle cx="60" cy="40" r="3"/><circle cx="150" cy="22" r="2.5"/><circle cx="240" cy="48" r="2"/><circle cx="390" cy="150" r="2.5"/><circle cx="30" cy="120" r="2"/>
+        </g>
+        <ellipse cx="200" cy="200" rx="160" ry="36" fill="none" stroke="#fff8e8" stroke-width="4" stroke-dasharray="8 10" opacity=".7"/>
+        <circle cx="80" cy="150" r="30" fill="#2f8fe8" stroke="#1d1a4a" stroke-width="4"/><path d="M62 140c10-8 18 2 13 10s-12 5-14 14M88 128c10 2 16 12 14 20-7-2-9 6-16 4s-6-14 2-24z" fill="#57c46a"/>
+        <circle cx="345" cy="210" r="22" fill="#e0603a" stroke="#1d1a4a" stroke-width="4"/><circle cx="338" cy="204" r="5" fill="#b84122"/>
+        <g transform="translate(250 92) rotate(28)"><rect x="-14" y="-30" width="28" height="60" rx="14" fill="#fff8e8" stroke="#1d1a4a" stroke-width="4"/><path d="M-14-16q14-34 28 0z" fill="#ff6b5b" stroke="#1d1a4a" stroke-width="4"/><circle cx="0" cy="-2" r="6" fill="#54b8ff" stroke="#1d1a4a" stroke-width="3"/><path d="M-14 18l-12 14h12zM14 18l12 14H14z" fill="#ff6b5b" stroke="#1d1a4a" stroke-width="3"/><path d="M-7 32q7 26 14 0z" fill="#ffc531"/></g>
+        <g transform="translate(190 168)"><path d="M0-78C20-44 48-22 48 10a48 48 0 0 1-96 0C-48-22-20-44 0-78z" fill="#54b8ff" stroke="#1d1a4a" stroke-width="5"/><path d="M-22-28q-10 12-12 26" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".7"/><ellipse cx="-16" cy="6" rx="7" ry="9" fill="#1d1a4a"/><ellipse cx="16" cy="6" rx="7" ry="9" fill="#1d1a4a"/><circle cx="-13" cy="2" r="2.6" fill="#fff"/><circle cx="19" cy="2" r="2.6" fill="#fff"/><path d="M-12 26q12 10 24 0" stroke="#1d1a4a" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="-30" cy="22" rx="7" ry="4" fill="#ff8fa3" opacity=".8"/><ellipse cx="30" cy="22" rx="7" ry="4" fill="#ff8fa3" opacity=".8"/></g>
+      </svg>
+    </div>
+  </div>
+  <svg class="wave" viewBox="0 0 1200 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30Q150 0 300 22T600 22T900 22T1200 18V46H0z" fill="#fff8e8"/></svg>
+</header>
+
+<style>
+main{max-width:1180px;margin:0 auto;padding:8px 16px 40px}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:18px 0 6px}
+.lead{margin:0 0 18px;opacity:.8}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.card{position:relative;border-radius:28px;padding:16px 18px 16px;text-decoration:none;color:var(--ink);box-shadow:0 7px 0 #0000002a;transition:transform .18s;display:flex;flex-direction:column;min-height:250px;overflow:hidden}
+.card:hover{transform:translateY(-4px) rotate(-.4deg)}
+.card .pic{height:120px;margin:-4px -8px 6px;display:grid;place-items:center}
+.card .pic svg{height:120px;width:auto;max-width:100%}
+.card h3{margin:0;font-size:24px;line-height:1.1}
+.card p{margin:4px 0 10px;font-size:15.5px;line-height:1.35}
+.card .meta{margin-top:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tag{background:#ffffffcc;border-radius:999px;padding:2px 10px 0;font-weight:800;font-size:13.5px}
+.stars{color:#b88a00;font-weight:800;margin-left:auto}
+.card.hide{display:none}
+.soon{opacity:.75;filter:saturate(.6);box-shadow:none;border:3px dashed #1d1a4a33;background:#fff!important}
+.soon .tag.s{background:var(--sun)}
+.sky{background:linear-gradient(160deg,#c9d8ff,#9f8cff)}.geo{background:linear-gradient(160deg,#c7f0ff,#7fd0ff)}.str{background:linear-gradient(160deg,#d7d2ff,#7b8cff)}.frc{background:linear-gradient(160deg,#ffe0d6,#ff9f8f)}.mk{background:linear-gradient(160deg,#fff1b8,#ffc531)}.cd{background:linear-gradient(160deg,#d3f8e8,#4fd6ac)}.flm{background:linear-gradient(160deg,#ffe3f0,#ff9cc4)}
+.empty{display:none;padding:20px;border-radius:20px;background:#fff;text-align:center;font-weight:700}
+</style>
+<main>
+  <h2 data-bn="শেখার জগৎ" data-en="Worlds to explore">শেখার জগৎ</h2>
+  <p class="lead" id="lead" data-bn="একটা জগৎ বেছে নাও। প্রতিটি পাঠ শেষ করলে একটা তারা পাবে!" data-en="Pick a world. Finish a lesson to earn a star!">একটা জগৎ বেছে নাও। প্রতিটি পাঠ শেষ করলে একটা তারা পাবে!</p>
+  <div class="grid" id="mods"></div>
+  <div class="empty" id="empty" data-bn="এই ক্লাসের জন্য শিগগিরই নতুন পাঠ আসছে!" data-en="New lessons for this class are coming soon!"></div>
+  <h2 data-bn="শিগগিরই আসছে" data-en="Coming soon">শিগগিরই আসছে</h2>
+  <p class="lead" data-bn="আমরা নতুন নতুন ৩ডি পাঠ বানাচ্ছি।" data-en="We are building new 3D lessons.">আমরা নতুন নতুন ৩ডি পাঠ বানাচ্ছি।</p>
+  <div class="grid" id="soon"></div>
+</main>
+
+<style>
+footer{background:#2b2a8c;color:#fff;padding:26px 16px}
+footer .in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center}
+footer a{color:var(--sun)}
+footer .motto{font-family:Amiri,serif;font-size:22px}
+</style>
+<footer>
+  <div class="in">
+    <div><b>Madani School of Excellence</b><br><span data-bn="জেনারেল শিক্ষা, দ্বীনি শিক্ষা ও তারবিয়াহ" data-en="A STEM-focused, English-version Islamic school">জেনারেল শিক্ষা, দ্বীনি শিক্ষা ও তারবিয়াহ</span></div>
+    <div class="motto">الإسلام · الإيمان · الإحسان</div>
+    <div><a href="https://www.madanischool.com">www.madanischool.com</a></div>
+  </div>
+</footer>
+
+<script>
+{
+const MODS=[
+ {id:'sky',c:'sky',href:'apps/sky.html',key:'mse-sky-done',n:4,cls:[0,4],t:{bn:'আকাশ অভিযান',en:'Sky Explorer'},d:{bn:'সৌরজগৎ, দিন-রাত আর নামাজের সময়, চাঁদের রূপ, তারা।',en:'The solar system, day and night with salah times, Moon phases, stars.'},
+  pic:'<svg viewBox="0 0 160 120"><circle cx="40" cy="60" r="26" fill="#ffc531" stroke="#1d1a4a" stroke-width="4"/><ellipse cx="80" cy="62" rx="70" ry="22" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 6"/><circle cx="128" cy="46" r="12" fill="#2f8fe8" stroke="#1d1a4a" stroke-width="3"/><circle cx="96" cy="88" r="8" fill="#e0603a" stroke="#1d1a4a" stroke-width="3"/><path d="M140 14a10 10 0 1 0 6 16 8 8 0 0 1-6-16z" fill="#fff4c2"/></svg>'},
+ {id:'geo',c:'geo',href:'apps/geo.html',key:'mse-geo-done',n:4,cls:[2,5],t:{bn:'পৃথিবী অভিযান',en:'World Explorer'},d:{bn:'মহাদেশ ও মহাসাগর, কিবলা, পাহাড়-নদী, বাংলাদেশের ছয় ঋতু।',en:'Continents and oceans, the qibla, landforms, rivers, the six seasons.'},
+  pic:'<svg viewBox="0 0 160 120"><circle cx="80" cy="60" r="44" fill="#2f8fe8" stroke="#1d1a4a" stroke-width="4"/><path d="M50 44c14-10 26 2 19 14s-18 7-21 20M86 26c14 2 24 16 20 28-10-2-12 8-22 6s-8-20 2-34zM88 82c8-2 14 2 9 10-5 3-10 0-9-10z" fill="#ffc93c"/><circle cx="104" cy="54" r="4" fill="#ff4d4d"/></svg>'},
+ {id:'stars',c:'str',href:'apps/stars.html',key:'mse-stars-done',n:4,cls:[3,7],t:{bn:'তারার মানচিত্র',en:'Star Map'},d:{bn:'বাংলাদেশের রাতের আকাশ — কালপুরুষ, ধ্রুবতারা, লুব্ধক, তারার আরবি নাম।',en:'The night sky over Bangladesh — Orion, the Pole Star, Sirius, Arabic star names.'},
+  pic:'<svg viewBox="0 0 160 120"><rect width="160" height="120" rx="20" fill="#26206b"/><path d="M40 30l-6 30 26 18 24-16-6-32M60 78l-18 30M84 62l20 38" stroke="#ffc531" stroke-width="2.5" fill="none"/><g fill="#fff8e8"><circle cx="40" cy="30" r="6" fill="#ffad6b"/><circle cx="78" cy="30" r="5"/><circle cx="60" cy="68" r="4"/><circle cx="68" cy="66" r="4"/><circle cx="52" cy="70" r="4"/><circle cx="42" cy="108" r="5"/><circle cx="104" cy="100" r="6" fill="#cfe0ff"/></g><circle cx="130" cy="30" r="3" fill="#fff"/></svg>'},
+ {id:'force',c:'frc',href:'apps/force.html',key:'mse-force-done',n:5,cls:[1,5],t:{bn:'বল ও গতির ল্যাব',en:'Force Lab'},d:{bn:'ধাক্কা-টান, পৃথিবী আর চাঁদে পতন, ঘর্ষণ, সিসো, ভাসা-ডোবা।',en:'Push and pull, falling on Earth and the Moon, friction, seesaw, float or sink.'},
+  pic:'<svg viewBox="0 0 160 120"><path d="M20 92h120" stroke="#1d1a4a" stroke-width="5" stroke-linecap="round"/><path d="M80 92l-12-22h24z" fill="#ff6b5b" stroke="#1d1a4a" stroke-width="3"/><path d="M24 62l112 14" stroke="#ffc531" stroke-width="8" stroke-linecap="round"/><circle cx="36" cy="44" r="16" fill="#9aa3b5" stroke="#1d1a4a" stroke-width="3"/><circle cx="126" cy="60" r="9" fill="#ffa040" stroke="#1d1a4a" stroke-width="3"/></svg>'},
+ {id:'makers',c:'mk',href:'apps/makers.html',cls:[0,7],t:{bn:'ছোট্ট নির্মাতা',en:'Little Makers'},d:{bn:'৩২৫টি হাতে-কলমে বিজ্ঞান প্রজেক্ট, প্রতিটির সাথে অ্যানিমেশন।',en:'325 hands-on science projects, each with an animation.'},
+  pic:'<svg viewBox="0 0 160 120"><path d="M50 30h60M60 30v30l-24 44h88L100 60V30" fill="#fff8e8" stroke="#1d1a4a" stroke-width="4" stroke-linejoin="round"/><path d="M44 92l12-22h48l12 22z" fill="#25c4a0"/><circle cx="72" cy="84" r="5" fill="#fff"/><circle cx="90" cy="78" r="3" fill="#fff"/></svg>'},
+ {id:'coders',c:'cd',href:'apps/coders.html',cls:[2,7],t:{bn:'ছোট্ট কোডার',en:'Little Coders'},d:{bn:'ব্লক সাজিয়ে চরিত্রদের চালাও — ১২টি মজার পাজল।',en:'Snap blocks to move the characters — 12 fun puzzles.'},
+  pic:'<svg viewBox="0 0 160 120"><rect x="20" y="24" width="56" height="22" rx="6" fill="#ffc531" stroke="#1d1a4a" stroke-width="3"/><rect x="20" y="50" width="70" height="22" rx="6" fill="#54b8ff" stroke="#1d1a4a" stroke-width="3"/><rect x="20" y="76" width="48" height="22" rx="6" fill="#ff6b5b" stroke="#1d1a4a" stroke-width="3"/><path d="M110 40l16 20-16 20" stroke="#1d1a4a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+ {id:'films',c:'flm',href:'films/',cls:[0,7],t:{bn:'বিজ্ঞানের ছবি',en:'Science Films'},d:{bn:'ছোট ছোট অ্যানিমেশন ছবি — চুম্বক, ছায়া, শব্দ, চাঁদ আরও অনেক।',en:'Short animated films — magnets, shadows, sound, the Moon and more.'},
+  pic:'<svg viewBox="0 0 160 120"><rect x="26" y="24" width="108" height="72" rx="12" fill="#fff" stroke="#1d1a4a" stroke-width="4"/><path d="M70 44v32l28-16z" fill="#ff6b5b"/><circle cx="40" cy="104" r="5" fill="#1d1a4a"/><circle cx="120" cy="104" r="5" fill="#1d1a4a"/></svg>'}];
+const SOON=[{t:{bn:'জীবনের ল্যাব',en:'Life Lab'},d:{bn:'বীজ থেকে গাছ, প্রাণীর ঘর, প্রজাপতির জীবনচক্র।',en:'Seed to tree, animal homes, butterfly life cycle.'},pic:'<svg viewBox="0 0 160 120"><path d="M80 104V54" stroke="#3fa85a" stroke-width="6"/><path d="M80 66c-20-2-30-14-30-28 18 0 30 10 30 28zM80 58c18-2 28-14 28-28-16 0-28 10-28 28z" fill="#57c46a" stroke="#1d1a4a" stroke-width="3"/><path d="M40 104h80" stroke="#8a5a32" stroke-width="8" stroke-linecap="round"/></svg>'},
+ {t:{bn:'আমার শরীর',en:'My Body'},d:{bn:'পাঁচ ইন্দ্রিয়, দাঁত ও অজু, হালাল-তাইয়্যিব খাবার।',en:'Five senses, teeth and wudu, halal and tayyib food.'},pic:'<svg viewBox="0 0 160 120"><circle cx="80" cy="34" r="16" fill="#f2c29b" stroke="#1d1a4a" stroke-width="3"/><path d="M58 104V66a22 22 0 0 1 44 0v38z" fill="#54b8ff" stroke="#1d1a4a" stroke-width="3"/><path d="M80 64l6 6-6 8-6-8z" fill="#ff6b5b"/></svg>'},
+ {t:{bn:'পানি ও আবহাওয়া',en:'Water & Weather'},d:{bn:'পানিচক্র, মেঘ, রংধনু, পরিচ্ছন্নতা।',en:'The water cycle, clouds, rainbows, keeping clean.'},pic:'<svg viewBox="0 0 160 120"><path d="M30 80a40 40 0 0 1 100 0" fill="none" stroke="#ff6b5b" stroke-width="7"/><path d="M40 80a30 30 0 0 1 80 0" fill="none" stroke="#ffc531" stroke-width="7"/><path d="M50 80a20 20 0 0 1 60 0" fill="none" stroke="#54b8ff" stroke-width="7"/><path d="M54 52a12 12 0 0 1 22-4 10 10 0 0 1 14 10H52z" fill="#fff" stroke="#1d1a4a" stroke-width="3"/></svg>'},
+ {t:{bn:'আলো ও শব্দ',en:'Light & Sound'},d:{bn:'সারাদিনের ছায়া (আসরের সময়), আয়না, আজানের শব্দ।',en:'Shadows through the day (Asr time), mirrors, the sound of the adhan.'},pic:'<svg viewBox="0 0 160 120"><circle cx="40" cy="36" r="14" fill="#ffc531" stroke="#1d1a4a" stroke-width="3"/><path d="M90 96V50" stroke="#1d1a4a" stroke-width="6"/><path d="M90 96l50 10" stroke="#1d1a4a" stroke-width="10" opacity=".25" stroke-linecap="round"/><path d="M110 40q10 10 0 20M120 32q16 18 0 36" stroke="#54b8ff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>'},
+ {t:{bn:'আকার ও নকশা',en:'Shapes & Patterns'},d:{bn:'ইসলামি জ্যামিতিক নকশা, প্রতিসাম্য, ঘড়ি ও নামাজের সময়।',en:'Islamic geometric patterns, symmetry, the clock and salah times.'},pic:'<svg viewBox="0 0 160 120"><g transform="translate(80 60)" fill="none" stroke="#25c4a0" stroke-width="5"><rect x="-30" y="-30" width="60" height="60"/><rect x="-30" y="-30" width="60" height="60" transform="rotate(45)"/></g><circle cx="80" cy="60" r="10" fill="#ffc531" stroke="#1d1a4a" stroke-width="3"/></svg>'},
+ {t:{bn:'মুসলিম বিজ্ঞানী',en:'Muslim Scientists'},d:{bn:'ইবনুল হাইসাম ও আলো, আল-বিরুনী, আল-জাযারীর যন্ত্র।',en:'Ibn al-Haytham and light, al-Biruni, al-Jazari\'s machines.'},pic:'<svg viewBox="0 0 160 120"><circle cx="80" cy="60" r="40" fill="#fff8e8" stroke="#1d1a4a" stroke-width="4"/><circle cx="80" cy="60" r="28" fill="none" stroke="#ffc531" stroke-width="3"/><path d="M80 20v80M40 60h80" stroke="#1d1a4a" stroke-width="2"/><path d="M80 60l22-16" stroke="#ff6b5b" stroke-width="5" stroke-linecap="round"/></svg>'}];
+const CLS=[{bn:'সব ক্লাস',en:'All classes'},{bn:'প্লেগ্রুপ',en:'Playgroup'},{bn:'নার্সারি',en:'Nursery'},{bn:'কেজি',en:'KG'},{bn:'ক্লাস ১',en:'Class 1'},{bn:'ক্লাস ২',en:'Class 2'},{bn:'ক্লাস ৩',en:'Class 3'},{bn:'ক্লাস ৪',en:'Class 4'},{bn:'ক্লাস ৫',en:'Class 5'}];
+let lang='bn',cls=-1;try{lang=localStorage.getItem('mse-sky-lang')||'bn';cls=+(localStorage.getItem('mse-class')??-1)}catch(e){}
+const T=o=>o[lang]||o.en, bn=n=>lang==='bn'?String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):String(n);
+const range=([a,b])=>{const n=x=>x<5?CLS[x+1][lang]:(lang==='bn'?'ক্লাস '+bn(x-3):'Class '+(x-3));return a===b?n(a):n(a)+' – '+(b>=7?(lang==='bn'?'ক্লাস ৫+':'Class 5+'):n(b))};
+function stars(m){if(!m.key)return'';let d={};try{d=JSON.parse(localStorage.getItem(m.key)||'{}')}catch(e){}const k=Object.keys(d).length;return`<span class="stars" aria-label="${k} of ${m.n} stars">${'★'.repeat(k)}${'☆'.repeat(Math.max(0,m.n-k))}</span>`}
+function render(){document.documentElement.lang=lang;document.querySelectorAll('[data-bn]').forEach(e=>e.textContent=e.dataset[lang]);document.getElementById('lang').textContent=lang==='bn'?'EN':'বাং';
+ document.getElementById('cls').innerHTML=CLS.map((c,i)=>`<button aria-pressed="${cls===i-1}" data-i="${i-1}">${T(c)}</button>`).join('');
+ let shown=0;document.getElementById('mods').innerHTML=MODS.map(m=>{const ok=cls<0||(cls>=m.cls[0]&&cls<=m.cls[1]);if(ok)shown++;return`<a class="card ${m.c}${ok?'':' hide'}" href="${m.href}"><div class="pic" aria-hidden="true">${m.pic}</div><h3>${T(m.t)}</h3><p>${T(m.d)}</p><div class="meta"><span class="tag">${range(m.cls)}</span>${m.n?`<span class="tag">${bn(m.n)} ${lang==='bn'?'পাঠ':'lessons'}</span>`:''}${stars(m)}</div></a>`}).join('');
+ document.getElementById('empty').style.display=shown?'none':'block';
+ document.getElementById('soon').innerHTML=SOON.map(s=>`<div class="card soon"><div class="pic" aria-hidden="true">${s.pic}</div><h3>${T(s.t)}</h3><p>${T(s.d)}</p><div class="meta"><span class="tag s">${lang==='bn'?'শিগগিরই':'Soon'}</span></div></div>`).join('')}
+document.getElementById('cls').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cls=+b.dataset.i;try{localStorage.setItem('mse-class',cls)}catch(x){}render()});
+document.getElementById('lang').onclick=()=>{lang=lang==='bn'?'en':'bn';try{localStorage.setItem('mse-sky-lang',lang)}catch(e){}render()};
+addEventListener('pageshow',render);render();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

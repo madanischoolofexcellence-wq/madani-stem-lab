@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Madani Star Map</title>
+<meta name="claude:search" content="Interactive 3D star map for young children: the real night sky over Bangladesh with Orion, the Big Dipper and Pole Star, Sirius, the Pleiades and more. Children join the stars to draw constellations, spin the sky through the night, and learn star names that come from Arabic. Each lesson ends with a Quran verse card and a picture quiz, in Bangla and English.">
+<link rel="stylesheet" href="../fonts/fonts.css"><link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><meta name="theme-color" content="#2b2a8c">
+<style>
+:root{color-scheme:dark;--night:#0d0b2e;--ink:#1d1a4a;--cream:#fff8e8;--sun:#ffc531;--coral:#ff6b5b;--teal:#25c4a0;--sky:#54b8ff;--lilac:#9c8cff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var(--cream);font:17px/1.4 "Baloo Da 2",system-ui,sans-serif}
+button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<style>
+#top{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:10px 14px;pointer-events:none;z-index:5}
+#top>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:19px;color:var(--sun);background:#1d1a4ad9;padding:4px 14px 2px 6px;border-radius:999px}
+.brand svg{width:34px;height:34px}
+#lt{margin:0 auto;background:var(--cream);color:var(--ink);font-weight:800;font-size:20px;padding:6px 18px 4px;border-radius:999px;box-shadow:0 4px 0 #0005;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+.pill{background:#1d1a4acc;border:2px solid #ffffff44;border-radius:999px;padding:6px 12px 4px;font-weight:700;min-height:44px;display:flex;align-items:center;gap:6px}
+.pill[aria-pressed=true]{background:var(--sun);color:var(--ink);border-color:var(--sun)}
+#stars{display:flex;gap:2px;color:var(--sun);font-weight:800}
+@media(max-width:700px){.brand span{display:none}#lt{font-size:16px;max-width:40vw}.pill{padding:4px 9px;font-size:15px}}
+</style>
+<header id="top">
+  <a class="brand" href="../" aria-label="Home" style="text-decoration:none"><svg viewBox="0 0 40 40" aria-hidden="true" width="34" height="34"><path d="M6 28l9-6 8 3 6-9 7 2" fill="none" stroke="#ffc531" stroke-width="1.6" stroke-dasharray="2 2"/><g fill="#ffc531"><circle cx="6" cy="28" r="2.5"/><circle cx="15" cy="22" r="2"/><circle cx="23" cy="25" r="2"/><circle cx="29" cy="16" r="2.6"/><circle cx="36" cy="18" r="2"/></g><path d="M20 3l2 5 5 .5-4 3.5 1 5-4-2.6-4 2.6 1-5-4-3.5 5-.5z" fill="#fff8e8"/></svg><span>Madani Star Map</span></a>
+  <div id="lt"></div>
+  <div id="stars" aria-label="stars earned"></div>
+  <button class="pill" id="langBtn" aria-label="Change language">EN</button>
+  <button class="pill" id="voiceBtn" aria-pressed="true" aria-label="Voice on or off"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8c2 2 2 6 0 8M18.5 5.5c3.5 3.5 3.5 9.5 0 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+</header>
+
+<style>
+#rail{position:fixed;left:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;z-index:5}
+.lsn{width:54px;height:54px;border-radius:18px;background:#1d1a4ab3;border:3px solid #ffffff30;display:grid;place-items:center;position:relative;transition:transform .2s}
+.lsn svg{width:38px;height:38px}
+.lsn[aria-current=true]{background:var(--cream);border-color:var(--sun);transform:scale(1.1);box-shadow:0 5px 0 #0006}
+.lsn b{position:absolute;right:-4px;top:-6px;color:var(--sun);font-size:18px;text-shadow:0 1px 0 #000}
+.lsn .tip{position:absolute;left:64px;white-space:nowrap;background:var(--cream);color:var(--ink);font-weight:700;padding:3px 10px 1px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s}
+.lsn:hover .tip{opacity:1}
+@media(max-width:700px){#rail{top:62px;transform:none;flex-direction:row;left:50%;translate:-50% 0;gap:8px}.lsn{width:50px;height:50px;border-radius:16px}.lsn svg{width:34px;height:34px}.lsn .tip{display:none}}
+</style>
+<nav id="rail" aria-label="Lessons"></nav>
+
+<style>
+#tools{position:fixed;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:5}
+.tb{width:46px;height:46px;border-radius:16px;background:#1d1a4ab3;border:2px solid #ffffff30;display:grid;place-items:center}
+.tb svg{width:22px;height:22px}
+.tb[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+@media(max-width:700px){#tools{top:auto;bottom:calc(var(--capH,80px) + 130px);transform:none}.tb{width:46px;height:46px}}
+</style>
+<div id="tools">
+  <button class="tb" id="playBtn" aria-pressed="true" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path id="pp" d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg></button>
+  <button class="tb" id="labelBtn" aria-pressed="true" aria-label="Show names"><svg viewBox="0 0 24 24"><path d="M3 12l8-8h9v9l-8 8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="16" cy="8" r="1.8" fill="currentColor"/></svg></button>
+  <button class="tb" id="homeBtn" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</div>
+
+<style>
+#labels{position:fixed;inset:0;pointer-events:none;z-index:3}
+.lab{position:absolute;transform:translate(-50%,-100%);background:#fff8e8ee;color:var(--ink);font-weight:800;font-size:15px;padding:2px 10px 0;border-radius:10px;white-space:nowrap;box-shadow:0 3px 0 #0004}
+.lab.big{font-size:18px;background:var(--sun)}
+.lab.n{background:var(--sun);border-radius:50%;width:30px;height:30px;padding:0;display:grid;place-items:center}
+</style>
+<div id="labels" aria-hidden="true"></div>
+
+<style>
+#inset{position:fixed;right:76px;top:70px;width:200px;background:var(--cream);color:var(--ink);border-radius:22px;padding:10px;box-shadow:0 6px 0 #0005;z-index:4;display:none;text-align:center}
+#inset canvas{width:100%;height:auto;border-radius:14px;display:block}
+#inset h3{margin:0 0 6px;font-size:16px}
+#inset .big{font-size:22px;font-weight:800;margin-top:6px;line-height:1.1}
+#inset .sm{font-size:14px;opacity:.8}
+@media(max-width:700px){#inset{right:8px;top:122px;width:160px;padding:7px}#inset .big{font-size:17px}#inset h3{font-size:13px}}
+</style>
+<aside id="inset" aria-live="polite"><h3 id="insetH"></h3><canvas id="insetC" width="440" height="280"></canvas><div class="big" id="insetBig"></div><div class="sm" id="insetSm"></div></aside>
+
+<style>
+#slider{position:fixed;left:50%;bottom:calc(var(--capH,80px) + 18px);transform:translateX(-50%);width:min(560px,86vw);background:#1d1a4ab3;border:2px solid #ffffff33;border-radius:999px;padding:8px 18px;display:none;align-items:center;gap:12px;z-index:4}
+#slider svg{width:30px;height:30px;flex:none}
+#rng{flex:1;-webkit-appearance:none;appearance:none;height:14px;border-radius:9px;background:linear-gradient(90deg,#1b2a6b,#ff9a5c 22%,#ffd84d 50%,#ff9a5c 76%,#1b2a6b)}
+#rng::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;border-radius:50%;background:var(--sun);border:4px solid var(--cream);box-shadow:0 3px 0 #0006}
+#rng::-moz-range-thumb{width:32px;height:32px;border-radius:50%;background:var(--sun);border:4px solid var(--cream)}
+
+</style>
+<div id="slider"><svg id="sL" viewBox="0 0 24 24"></svg><input type="range" id="rng" min="0" max="1000" value="500" aria-label="Slider"><svg id="sR" viewBox="0 0 24 24"></svg></div>
+
+<style>
+#tray{position:fixed;left:50%;bottom:calc(var(--capH,80px) + 16px);transform:translateX(-50%);display:none;flex-wrap:wrap;justify-content:center;gap:8px;z-index:5;width:min(760px,96vw)}
+.chip{display:flex;align-items:center;gap:6px;background:#fff8e8;color:var(--ink);font-weight:800;font-size:17px;border-radius:999px;padding:4px 14px 2px 6px;min-height:50px;box-shadow:0 4px 0 #0006;border:3px solid transparent}
+.chip svg{width:38px;height:38px;flex:none}
+.chip[aria-pressed=true]{border-color:var(--coral);background:#ffe2dc}
+.chip:active{transform:translateY(2px)}
+@media(max-width:700px){#tray{gap:6px}.chip{font-size:14px;min-height:42px;padding:2px 10px 0 4px}.chip svg{width:30px;height:30px}}
+</style>
+<div id="tray" role="toolbar"></div>
+<style>
+#cap{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);width:min(700px,calc(100vw - 20px));background:#fff8e8f2;color:var(--ink);border-radius:22px;padding:8px 8px 8px 64px;box-shadow:0 5px 0 #00000055;z-index:6;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;grid-template-rows:auto auto;column-gap:6px;row-gap:2px;align-items:center;transition:width .25s}
+#bindu{position:absolute;left:8px;bottom:6px;width:50px;height:62px;animation:bob 2.6s ease-in-out infinite;cursor:pointer}
+@keyframes bob{50%{transform:translateY(-4px)}}
+#capT{grid-column:1;grid-row:1;font-size:17px;font-weight:700;line-height:1.3}
+#capRow{display:contents}
+#dots{grid-column:1;grid-row:2;display:flex;gap:5px;flex-wrap:wrap}
+#dots i{width:9px;height:9px;border-radius:50%;background:#1d1a4a26}
+#dots i.on{background:var(--coral)}
+#dots i.done{background:var(--teal)}
+#sayBtn{grid-column:2;grid-row:1/3}#backBtn{grid-column:3;grid-row:1/3}#nextBtn{grid-column:4;grid-row:1/3}#capMin{grid-column:5;grid-row:1/3}
+.cb{min-height:42px;padding:4px 16px 2px;border-radius:999px;font-weight:800;font-size:17px;background:#1d1a4a14;color:var(--ink);white-space:nowrap}
+.cb.go{background:var(--coral);color:#fff;box-shadow:0 3px 0 #b8402f}
+.cb.go:active{transform:translateY(3px);box-shadow:0 1px 0 #b8402f}
+.cb.ic{padding:4px 9px;display:grid;place-items:center}
+.cb.ic svg{width:22px;height:22px}
+#capMin svg{transition:transform .25s}
+#cap.min{width:auto;grid-template-columns:auto auto;padding:6px 6px 6px 62px}
+#cap.min #capT,#cap.min #dots,#cap.min #sayBtn,#cap.min #backBtn{display:none}
+#cap.min #nextBtn{grid-column:1}#cap.min #capMin{grid-column:2}#cap.min #capMin svg{transform:rotate(180deg)}
+@media(max-width:600px){#cap{grid-template-columns:minmax(0,1fr) auto auto auto auto;padding:7px 7px 7px 54px;border-radius:18px}#capT{grid-column:1/-1;grid-row:1;font-size:15px}#dots{grid-row:2}#sayBtn,#backBtn,#nextBtn,#capMin{grid-row:2}#bindu{width:42px;height:52px;left:6px}.cb{min-height:38px;font-size:15px;padding:3px 12px 1px}#cap.min #nextBtn,#cap.min #capMin{grid-row:1}}
+@media(max-height:620px){#capT{font-size:15px}}
+</style>
+<section id="cap" aria-live="polite">
+  <svg id="bindu" viewBox="0 0 80 100" aria-hidden="true"><defs><radialGradient id="bg1" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#a6ddff"/><stop offset="1" stop-color="#2a8ef0"/></radialGradient></defs><path d="M40 4C52 26 72 44 72 64a32 32 0 0 1-64 0C8 44 28 26 40 4z" fill="url(#bg1)" stroke="#1d1a4a" stroke-width="3.5"/><ellipse cx="29" cy="62" rx="5" ry="7" fill="#1d1a4a"/><ellipse cx="51" cy="62" rx="5" ry="7" fill="#1d1a4a"/><circle cx="31" cy="59" r="2" fill="#fff"/><circle cx="53" cy="59" r="2" fill="#fff"/><path d="M32 76q8 7 16 0" fill="none" stroke="#1d1a4a" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="22" cy="73" rx="5" ry="3" fill="#ff8fa3" opacity=".7"/><ellipse cx="58" cy="73" rx="5" ry="3" fill="#ff8fa3" opacity=".7"/><path d="M27 30q-6 8-7 16" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/></svg>
+  <div id="capT"></div>
+  <div id="capRow">
+    <div id="dots"></div>
+    <button class="cb ic" id="sayBtn" aria-label="Listen again"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8c2 2 2 6 0 8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+    <button class="cb" id="backBtn">‹</button>
+    <button class="cb go" id="nextBtn">পরের ›</button>
+    <button class="cb ic" id="capMin" aria-label="Hide or show the text"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+</section>
+
+<style>
+#ov{position:fixed;inset:0;background:#0d0b2ecc;display:none;place-items:center;z-index:9;padding:16px;overflow:auto}
+#card{background:var(--cream);color:var(--ink);border-radius:32px;width:min(720px,100%);padding:26px 26px 22px;box-shadow:0 10px 0 #0007;text-align:center;position:relative}
+#card h2{margin:0 0 4px;font-size:28px;line-height:1.15}
+#card .ref{font-weight:700;color:#7a5a00;background:#ffe9a8;display:inline-block;border-radius:999px;padding:2px 14px 0;font-size:15px}
+#card .ar{font-family:Amiri,serif;font-size:34px;line-height:1.9;direction:rtl;margin:14px 0 6px;color:#123a2a}
+#card .tr{font-size:19px;margin:6px 0}
+#card .tr.en{font-size:17px;opacity:.85}
+#card .src{font-size:13px;opacity:.6;margin-top:8px}
+#card .think{background:#e7f8f2;border-radius:18px;padding:10px 14px 8px;margin-top:12px;font-weight:700;font-size:18px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:18px 0 6px}
+.opt{background:#fff;border:4px solid #1d1a4a22;border-radius:24px;padding:12px 8px 8px;font-weight:800;font-size:20px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:4px;min-height:150px;transition:transform .15s}
+.opt svg{width:84px;height:84px}
+.opt:hover{transform:translateY(-3px)}
+.opt.ok{border-color:var(--teal);background:#e3fbf3}
+.opt.no{border-color:var(--coral);background:#fff0ee;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#cardBtns{display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.bigstar{font-size:64px;color:var(--sun);line-height:1;letter-spacing:6px;text-shadow:0 4px 0 #c79300}
+@media(max-width:600px){#card{padding:20px 14px 16px}#card h2{font-size:22px}#card .ar{font-size:26px}.opt{min-height:120px;font-size:17px}.opt svg{width:64px;height:64px}}
+</style>
+<div id="ov" role="dialog" aria-modal="true"><div id="card"></div></div>
+
+<style>
+#load{position:fixed;inset:0;display:grid;place-items:center;background:var(--night);z-index:20;text-align:center;font-weight:800;font-size:22px;color:var(--sun)}
+#load .ring{width:70px;height:70px;border-radius:50%;border:8px solid #ffffff22;border-top-color:var(--sun);margin:0 auto 14px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#hint{position:fixed;left:50%;bottom:calc(var(--capH,80px) + 76px);transform:translateX(-50%);background:#0d0b2ecc;border:2px solid #ffffff33;padding:6px 16px 3px;border-radius:999px;font-weight:700;z-index:4;white-space:nowrap;transition:opacity .4s;opacity:0;pointer-events:none}
+@media(max-width:700px){#hint{font-size:14px}}
+</style>
+<div id="hint"></div>
+<div id="load"><div><div class="ring"></div><div id="loadT">তারা জ্বালানো হচ্ছে… Lighting the stars…</div></div></div>
+
+<script>addEventListener("DOMContentLoaded",()=>{const capEl=document.getElementById('cap');new ResizeObserver(()=>document.documentElement.style.setProperty('--capH',capEl.offsetHeight+'px')).observe(capEl);document.getElementById('capMin').onclick=()=>{capEl.classList.toggle('min')};document.getElementById('bindu').onclick=()=>{if(capEl.classList.contains('min'))capEl.classList.remove('min')};})</script>
+<script type="importmap">{"imports":{"three":"../vendor/three/build/three.module.js","three/addons/":"../vendor/three/examples/jsm/"}}</script>
+<script>window.APPKEY="stars";</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+{
+/* ===== Madani Kids 3D engine (shared) ===== */
+const $=id=>document.getElementById(id);
+const TAU=Math.PI*2, lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const KEY='mse-'+(window.APPKEY||'k3');
+let lang='bn'; try{lang=localStorage.getItem('mse-sky-lang')||'bn'}catch(e){}
+let voiceOn=true, labelsOn=true, playing=true;
+const T=o=>o==null?'':typeof o==='string'?o:typeof o==='number'?bnNum(o):(o[lang]||o.en);
+const bnD=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const bnNum=n=>lang==='bn'?bnD(n):String(n);
+
+const canvas=$('gl');
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})}
+catch(e){$('loadT').textContent='এই ডিভাইসে 3D চালু নেই। This device cannot show 3D.';throw e}
+const lowEnd=(navigator.hardwareConcurrency||4)<=4&&/Android|iPhone|iPad/.test(navigator.userAgent);
+renderer.setPixelRatio(Math.min(devicePixelRatio,lowEnd?1.5:2));
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(45,1,.1,2000);
+const controls=new OrbitControls(camera,canvas);
+controls.enableDamping=true;controls.dampingFactor=.08;controls.enablePan=false;controls.rotateSpeed=.7;
+const composer=new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene,camera));
+const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.75,.5,.85);
+composer.addPass(bloom);composer.addPass(new OutputPass());
+
+const mkGrad=a=>{const d=new Uint8Array(a.flatMap(v=>[v,v,v,255]));const t=new THREE.DataTexture(d,a.length,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t};
+const grad=mkGrad([80,160,255]), gradN=mkGrad([14,150,255]);
+const toon=(color,map,extra={})=>new THREE.MeshToonMaterial({color,map:map||null,gradientMap:grad,...extra});
+const outlineMat=new THREE.MeshBasicMaterial({color:0x14113a,side:THREE.BackSide});
+function outline(mesh,s=1.045){const o=new THREE.Mesh(mesh.geometry,outlineMat);o.scale.setScalar(s);o.raycast=()=>{};mesh.add(o);return mesh}
+const M=(geo,col,ol=1.05,extra)=>{const m=new THREE.Mesh(geo,typeof col==='object'&&col.isMaterial?col:toon(col,null,extra));if(ol)outline(m,ol);return m};
+function ctex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
+const rnd=(s=>()=>(s=Math.imul(s^s>>>15,1|s)+0x6d2b79f5|0,((s^s>>>14)>>>0)/4294967296))(11);
+function blobs(x,w,n,col,rmin,rmax,a){x.fillStyle=col;x.globalAlpha=a;for(let i=0;i<n;i++){const r=rmin+rnd()*(rmax-rmin),px=rnd()*w,py=rnd()*x.canvas.height;for(const o of[-w,0,w]){x.beginPath();x.ellipse(px+o,py,r,r*.8,0,0,TAU);x.fill()}}x.globalAlpha=1}
+
+/* sky dome + stars */
+const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{top:{value:new THREE.Color('#1a1060')},bot:{value:new THREE.Color('#05041a')},glow:{value:.6}},
+ vertexShader:'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'uniform vec3 top;uniform vec3 bot;uniform float glow;varying vec3 vP;void main(){float t=smoothstep(-.6,.8,vP.y);vec3 c=mix(bot,top,t);c+=vec3(.25,.05,.35)*pow(max(0.,1.-abs(vP.y+.05)*2.2),3.)*glow;gl_FragColor=vec4(c,1.);}'});
+const sky=new THREE.Mesh(new THREE.SphereGeometry(900,32,16),skyMat);scene.add(sky);
+function starField(n,R,minY=-1,sz=1){const g=new THREE.BufferGeometry(),p=[],s=[],ph=[],c=[];const col=[new THREE.Color('#ffffff'),new THREE.Color('#ffe9a8'),new THREE.Color('#bcd8ff'),new THREE.Color('#ffc2e0')];
+ while(p.length<n*3){const v=new THREE.Vector3(rnd()*2-1,rnd()*2-1,rnd()*2-1);if(v.length()>1||v.length()<.1)continue;v.normalize();if(v.y<minY)continue;v.multiplyScalar(R);p.push(v.x,v.y,v.z);s.push((rnd()<.06?6+rnd()*4:1.6+rnd()*2.6)*sz);ph.push(rnd()*TAU);const cc=col[Math.floor(rnd()*4)];c.push(cc.r,cc.g,cc.b)}
+ return pointsMat(g,p,s,ph,c)}
+function pointsMat(g,p,s,ph,c){g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('size',new THREE.Float32BufferAttribute(s,1));g.setAttribute('ph',new THREE.Float32BufferAttribute(ph,1));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
+ const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{t:{value:0},pr:{value:renderer.getPixelRatio()},fade:{value:1}},
+  vertexShader:'attribute float size;attribute float ph;attribute vec3 color;uniform float t;uniform float pr;varying float vA;varying vec3 vC;void main(){vC=color;vA=.6+.4*sin(t*1.7+ph);vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=size*pr*(.75+.25*vA);gl_Position=projectionMatrix*mv;}',
+  fragmentShader:'uniform float fade;varying float vA;varying vec3 vC;void main(){vec2 q=gl_PointCoord-.5;float d=length(q);float a=smoothstep(.5,.0,d);float x=max(0.,1.-abs(q.x)*9.)*max(0.,1.-abs(q.y)*1.6)+max(0.,1.-abs(q.y)*9.)*max(0.,1.-abs(q.x)*1.6);gl_FragColor=vec4(vC*(a*a+x*.6),(a*a+x*.5)*vA*fade);}'});
+ const P=new THREE.Points(g,m);P.frustumCulled=false;twinklers.push(m);return P}
+const twinklers=[];
+const stars=starField(2400,700);scene.add(stars);
+function glowSprite(col,size){const t=ctex(128,128,(x,w)=>{const g=x.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);g.addColorStop(0,col);g.addColorStop(.25,col.replace(/[\d.]+\)$/,'.45)'));g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,w)});const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));s.scale.setScalar(size);s.raycast=()=>{};return s}
+const sunTex=()=>ctex(512,256,(x,w,h)=>{x.fillStyle='#ffb21f';x.fillRect(0,0,w,h);blobs(x,w,160,'#ff7a00',8,26,.35);blobs(x,w,160,'#fff0a0',5,16,.4)});
+function makeSun(r){const g=new THREE.Group();const m=new THREE.Mesh(new THREE.SphereGeometry(r,48,32),new THREE.MeshBasicMaterial({map:sunTex(),color:new THREE.Color(1.9,1.45,.75)}));g.add(m);g.add(glowSprite('rgba(255,190,60,1)',r*5.5));g.userData.core=m;g.userData.r=r;return g}
+function atmo(r,col){return new THREE.Mesh(new THREE.SphereGeometry(r,48,32),new THREE.ShaderMaterial({transparent:true,blending:THREE.AdditiveBlending,side:THREE.BackSide,depthWrite:false,uniforms:{c:{value:new THREE.Color(col)}},vertexShader:'varying vec3 n;varying vec3 v;void main(){n=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);v=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',fragmentShader:'uniform vec3 c;varying vec3 n;varying vec3 v;void main(){float f=pow(1.-abs(dot(n,v)),2.2);gl_FragColor=vec4(c,f*.9);}'}))}
+function imgTex(src){const t=new THREE.TextureLoader().load(src);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+function ll(lat,lon,r){const u=(lon+180)/360,v=(90-lat)/180,p=u*TAU,t=v*Math.PI;return new THREE.Vector3(-r*Math.cos(p)*Math.sin(t),r*Math.cos(t),r*Math.sin(p)*Math.sin(t))}
+function standOn(obj,parent,v){obj.position.copy(v);obj.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.clone().normalize());parent.add(obj);return obj}
+function kid(scale=1,col=0xff6b5b){const g=new THREE.Group();const body=M(new THREE.CapsuleGeometry(.28,.45,6,12),col,1.08);body.position.y=.55;const head=M(new THREE.SphereGeometry(.27,20,14),0xf2c29b,1.08);head.position.y=1.15;const cap=new THREE.Mesh(new THREE.SphereGeometry(.28,20,10,0,TAU,0,Math.PI/2),toon(0xd9d4ea));cap.position.y=1.17;g.add(body,head,cap);g.scale.setScalar(scale);g.userData.body=body;return g}
+function mosque(s=1){const g=new THREE.Group();const w=0xfff3d6,gr=0x25c4a0;const b=M(new THREE.BoxGeometry(1.6,.9,1.1),w,1.04);b.position.y=.45;const d=M(new THREE.SphereGeometry(.55,24,12,0,TAU,0,Math.PI/2),gr);d.position.y=.9;const mn=M(new THREE.CylinderGeometry(.12,.14,1.9,12),w,1.08);mn.position.set(.95,.95,0);const mt=new THREE.Mesh(new THREE.ConeGeometry(.17,.35,12),toon(gr));mt.position.set(.95,2.05,0);const cr=new THREE.Mesh(new THREE.TorusGeometry(.12,.035,8,20,4.2),toon(0xffc531));cr.position.set(0,1.62,0);g.add(b,d,mn,mt,cr);g.scale.setScalar(s);return g}
+function palm(s=1){const g=new THREE.Group();const tr=M(new THREE.CylinderGeometry(.12,.2,3,8),0x8a5a32,1.1);tr.position.y=1.5;tr.rotation.z=.12;g.add(tr);for(let i=0;i<6;i++){const l=M(new THREE.ConeGeometry(.35,2.2,6),0x2eb86a,1.06);l.position.set(Math.cos(i)*.8,3,Math.sin(i)*.8);l.rotation.set(Math.sin(i)*1.4,0,-Math.cos(i)*1.4);g.add(l)}g.scale.setScalar(s);return g}
+function tree(s=1,col=0x2eb86a){const g=new THREE.Group();const tr=M(new THREE.CylinderGeometry(.14,.22,1.4,8),0x8a5a32,1.1);tr.position.y=.7;const c1=M(new THREE.IcosahedronGeometry(.9,1),col,1.05,{flatShading:true});c1.position.y=1.9;const c2=M(new THREE.IcosahedronGeometry(.65,1),col,1.05,{flatShading:true});c2.position.set(.5,1.6,.2);g.add(tr,c1,c2);g.scale.setScalar(s);g.userData.leaves=[c1,c2];return g}
+function cloud(s=1,col=0xffffff){const g=new THREE.Group();[[0,0,0,1],[.9,-.1,0,.75],[-.9,-.15,0,.7],[.4,.35,.1,.7]].forEach(([x,y,z,r])=>{const m=M(new THREE.SphereGeometry(r,16,12),col,1.06);m.position.set(x,y,z);g.add(m)});g.scale.setScalar(s);return g}
+function boat(s=1,col=0xd9643a){const g=new THREE.Group();const h=M(new THREE.CylinderGeometry(.5,.35,2.4,12,1,false,0,Math.PI),col,1.06);h.rotation.set(0,0,Math.PI/2);h.rotation.x=Math.PI;h.scale.set(1,1,.8);g.add(h);const mast=M(new THREE.CylinderGeometry(.04,.04,1.8,6),0x8a5a32,1.2);mast.position.y=.9;g.add(mast);const sail=new THREE.Mesh(new THREE.PlaneGeometry(.9,1.2),toon(0xfff3d6,null,{side:THREE.DoubleSide}));sail.position.set(.45,1.05,0);g.add(sail);g.scale.setScalar(s);return g}
+function textSprite(text,opt={}){const fs=opt.fs||64,pad=18;const c=document.createElement('canvas'),x=c.getContext('2d');x.font=`800 ${fs}px "Baloo Da 2",sans-serif`;const w=Math.ceil(x.measureText(text).width)+pad*2;c.width=w;c.height=fs*1.5;x.font=`800 ${fs}px "Baloo Da 2",sans-serif`;if(opt.bg){x.fillStyle=opt.bg;x.beginPath();x.roundRect(0,0,w,c.height,c.height/2);x.fill()}x.fillStyle=opt.col||'#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(text,w/2,c.height*.55);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));const h=opt.h||1;s.scale.set(h*w/c.height,h,1);return s}
+
+/* lights */
+const hemi=new THREE.HemisphereLight(0x9fb7ff,0x221a55,.55);scene.add(hemi);
+const dir=new THREE.DirectionalLight(0xfff4dc,2.6);dir.position.set(10,20,10);scene.add(dir);scene.add(dir.target);
+const pt=new THREE.PointLight(0xfff2d0,3.2,0,0);scene.add(pt);
+
+/* labels */
+const labelsEl=$('labels');const labels=[];
+function addLabel(obj,text,cls='',dy=1.3,group){const el=document.createElement('div');el.className='lab '+cls;labelsEl.appendChild(el);const L={el,obj,text,dy,group,show:true};labels.push(L);return L}
+const _v=new THREE.Vector3(),_c=new THREE.Vector3();
+function updateLabels(){const w=innerWidth,h=innerHeight;for(const L of labels){let vis=labelsOn&&L.show&&L.group.visible&&L.obj.visible;let p=L.obj.parent;while(vis&&p){if(!p.visible)vis=false;p=p.parent}if(!vis){L.el.style.display='none';continue}L.obj.getWorldPosition(_v);if(L.face){const c=L.face.getWorldPosition(_c);if(_v.clone().sub(c).dot(camera.position.clone().sub(_v))<0){L.el.style.display='none';continue}}const r=L.obj.userData.r||0;_v.y+=r*L.dy+.15;_v.project(camera);if(_v.z>1||Math.abs(_v.x)>1.2||Math.abs(_v.y)>1.2){L.el.style.display='none';continue}L.el.style.display='';const tx=T(L.text);if(L.el.textContent!==tx)L.el.textContent=tx;L.el.style.left=(_v.x*.5+.5)*w+'px';L.el.style.top=(-_v.y*.5+.5)*h+'px'}}
+
+/* camera */
+let fly=null,upView=null;
+function flyTo(pos,target,dur=1.6){fly={p0:camera.position.clone(),t0:controls.target.clone(),p1:pos.clone(),t1:target.clone(),k:0,dur}}
+function stepCam(dt){if(fly){fly.k=Math.min(1,fly.k+dt/fly.dur);const e=ease(fly.k);camera.position.lerpVectors(fly.p0,fly.p1,e);controls.target.lerpVectors(fly.t0,fly.t1,e);if(fly.k>=1)fly=null}}
+const portrait=()=>innerWidth<innerHeight;
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+
+/* sound: soft blips only */
+let ac=null;function blip(f=660,d=.12,type='sine',v=.08){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(f*1.5,ac.currentTime+d);g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function noise(dur=.8,f0=300,f1=1800,v=.12,type='bandpass'){try{ac=ac||new AudioContext();const n=Math.floor(ac.sampleRate*dur),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n);const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(f0,ac.currentTime);f.frequency.exponentialRampToValueAtTime(f1,ac.currentTime+dur*.9);const g=ac.createGain();g.gain.value=v;s.connect(f).connect(g).connect(ac.destination);s.start()}catch(e){}}
+const thud=()=>{blip(110,.18,'sine',.2)},splash=()=>noise(.6,1800,400,.14,'lowpass'),whoosh=()=>noise(.9,300,1800);
+
+/* voice */
+let voices=[];const loadV=()=>{try{voices=speechSynthesis.getVoices()}catch(e){}};loadV();try{speechSynthesis.onvoiceschanged=loadV}catch(e){}
+function say(text){try{speechSynthesis.cancel();if(!voiceOn||!text)return;const want=lang==='bn'?'bn':'en';const v=voices.find(v=>v.lang.toLowerCase().startsWith(want+'-bd'))||voices.find(v=>v.lang.toLowerCase().startsWith(want));if(!v)return;const u=new SpeechSynthesisUtterance(String(text).replace(/[‹›—]/g,' '));u.voice=v;u.lang=v.lang;u.rate=lang==='bn'?.92:.95;u.pitch=1.1;speechSynthesis.speak(u)}catch(e){}}
+
+/* icons (80x80) */
+const svg=b=>`<svg viewBox="0 0 80 80">${b}</svg>`;
+const IC={
+ sun:svg('<g stroke="#ff9d00" stroke-width="5" stroke-linecap="round">'+[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return`<line x1="${40+26*Math.cos(a)}" y1="${40+26*Math.sin(a)}" x2="${40+35*Math.cos(a)}" y2="${40+35*Math.sin(a)}"/>`}).join('')+'</g><circle cx="40" cy="40" r="19" fill="#ffc531" stroke="#1d1a4a" stroke-width="3"/>'),
+ moon:svg('<path d="M52 12a28 28 0 1 0 14 46A24 24 0 0 1 52 12z" fill="#ffe27a" stroke="#1d1a4a" stroke-width="3"/>'),
+ star:svg('<path d="M40 8l9 21 23 2-17 15 5 23-20-12-20 12 5-23L8 31l23-2z" fill="#ffc531" stroke="#1d1a4a" stroke-width="3" stroke-linejoin="round"/>'),
+ night:svg('<rect width="80" height="80" rx="18" fill="#26206b"/><path d="M46 18a16 16 0 1 0 8 28 14 14 0 0 1-8-28z" fill="#ffe27a"/><circle cx="18" cy="20" r="2" fill="#fff"/><circle cx="62" cy="14" r="2" fill="#fff"/><path d="M0 62q20-10 40 0t40 0v18H0z" fill="#1f6b4a"/>'),
+ day:svg('<rect width="80" height="80" rx="18" fill="#7fd0ff"/><circle cx="40" cy="36" r="14" fill="#ffc531" stroke="#1d1a4a" stroke-width="3"/><path d="M0 62q20-10 40 0t40 0v18H0z" fill="#57c46a"/>'),
+ earth:svg('<circle cx="40" cy="40" r="30" fill="#2f8fe8" stroke="#1d1a4a" stroke-width="3"/><path d="M22 28c8-6 14 2 10 8s-10 4-12 12c-2 6-8-6-6-12M48 18c8 2 14 10 12 18-6-2-8 6-14 4s-6-12 2-22zM46 56c6-2 10 2 6 8-4 2-8 0-6-8z" fill="#57c46a"/>'),
+ n:k=>svg(`<rect width="80" height="80" rx="18" fill="#26206b"/>${Array.from({length:k},(_,i)=>`<circle cx="${14+(i%5)*13}" cy="${22+Math.floor(i/5)*16}" r="4.5" fill="#ffe27a"/>`).join('')}<text x="40" y="72" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">${bnNum(k)}</text>`)
+};
+const icon=k=>typeof k==='string'&&k.startsWith('<svg')?k:typeof k==='number'?IC.n(k):(IC[k]||IC.star);
+
+/* ===== UI flow ===== */
+let APP=null,LESSONS=[],LI=0,SI=0,CUR=null;let done={};try{done=JSON.parse(localStorage.getItem(KEY+'-done')||'{}')}catch(e){}
+function saveDone(){try{localStorage.setItem(KEY+'-done',JSON.stringify(done))}catch(e){}}
+function renderRail(){$('rail').innerHTML=LESSONS.map((l,i)=>`<button class="lsn" data-i="${i}" aria-current="${i===LI}" aria-label="${T(l.t)}">${l.icon}${done[l.id]?'<b>★</b>':''}<span class="tip">${T(l.t)}</span></button>`).join('');$('stars').textContent='★'.repeat(Object.keys(done).filter(k=>LESSONS.some(l=>l.id===k)).length)}
+$('rail').addEventListener('click',e=>{const b=e.target.closest('.lsn');if(b){blip(520);openLesson(+b.dataset.i)}});
+function setCap(text,speak){$('capT').textContent=T(text);if(speak)say(T(text))}
+function hint(t){const h=$('hint');h.textContent=T(t);h.style.opacity=1;clearTimeout(hint.k);hint.k=setTimeout(()=>h.style.opacity=0,5000)}
+function tray(items,sel){const el=$('tray');if(!items||!items.length){el.style.display='none';el.innerHTML='';return}el.style.display='flex';el.innerHTML=items.map((it,i)=>`<button class="chip" data-i="${i}" aria-pressed="${sel===i}">${it.ic?icon(it.ic):''}<span>${T(it.t)}</span></button>`).join('');el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{blip(560);el.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');items[+b.dataset.i].on()})}
+function renderCap(){const L=CUR,s=L.steps[SI];setCap(s.t,true);
+ $('dots').innerHTML=L.steps.map((_,i)=>`<i class="${i<SI?'done':i===SI?'on':''}"></i>`).join('');
+ $('backBtn').style.visibility=SI>0?'visible':'hidden';$('nextBtn').textContent=SI<L.steps.length-1?(lang==='bn'?'পরের ›':'Next ›'):(lang==='bn'?'আয়াত দেখি ›':'See the ayah ›');
+ if(s.hint)hint(s.hint)}
+function goStep(i){upView=null;camera.up.set(0,1,0);controls.enabled=true;SI=clamp(i,0,CUR.steps.length-1);const s=CUR.steps[SI];if(!s.keepTray)tray(null);s.go&&s.go();renderCap()}
+function setSlider(conf){const sl=$('slider');if(!conf){sl.style.display='none';return}sl.style.display='flex';$('sL').outerHTML=`<svg id="sL" viewBox="0 0 80 80">${icon(conf.l).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`;$('sR').outerHTML=`<svg id="sR" viewBox="0 0 80 80">${icon(conf.r).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`;$('rng').style.background=conf.bg||'linear-gradient(90deg,#26206b,#fff4c2 50%,#26206b)'}
+function env(e={}){hemi.intensity=e.hemi??.55;hemi.color.set(e.hemiCol??0x9fb7ff);hemi.groundColor.set(e.hemiGround??0x221a55);
+ dir.visible=e.dir!==false;if(e.dir){dir.position.copy(e.dir.pos||V(10,20,10));dir.target.position.copy(e.dir.tgt||V(0,0,0));dir.intensity=e.dir.i??2.6;dir.color.set(e.dir.c??0xfff4dc)}else if(e.dir===undefined){dir.position.set(10,20,10);dir.target.position.set(0,0,0);dir.intensity=2.4;dir.color.set(0xfff4dc)}
+ pt.visible=!!e.pt;if(e.pt){pt.position.copy(e.pt.pos||V(0,0,0));pt.intensity=e.pt.i??3.2}
+ skyMat.uniforms.top.value.set(e.top||'#1a1060');skyMat.uniforms.bot.value.set(e.bot||'#05041a');skyMat.uniforms.glow.value=e.glow??.6;stars.visible=e.stars!==false;
+ controls.minDistance=e.minD??3;controls.maxDistance=e.maxD??80;controls.minPolarAngle=e.minP??0;controls.maxPolarAngle=e.maxP??Math.PI;controls.enableRotate=e.rotate!==false;controls.enableZoom=e.zoom!==false;
+ bloom.strength=e.bloom??.75;renderer.toneMappingExposure=e.exposure??1.05;fovAdd=e.fovAdd||0;resize()}
+let fovAdd=0;
+function openLesson(i){if(CUR&&CUR.leave)CUR.leave();LI=i;SI=0;CUR=LESSONS[i];LESSONS.forEach(l=>l.g.visible=false);CUR.g.visible=true;$('lt').textContent=T(CUR.t);renderRail();tray(null);
+ env(CUR.env);controls.enabled=true;
+ const inset=$('inset');inset.style.display=CUR.inset?'block':'none';if(CUR.inset)$('insetH').textContent=T(CUR.inset.h);
+ setSlider(CUR.slider);if(CUR.enter)CUR.enter();goStep(0)}
+$('nextBtn').onclick=()=>{blip(600);if(SI<CUR.steps.length-1)goStep(SI+1);else showAyah()};
+$('backBtn').onclick=()=>{blip(420);goStep(SI-1)};
+$('sayBtn').onclick=()=>say($('capT').textContent);
+$('homeBtn').onclick=()=>{blip(480);upView=null;camera.up.set(0,1,0);controls.enabled=true;CUR.home()};
+$('labelBtn').onclick=e=>{labelsOn=!labelsOn;e.currentTarget.setAttribute('aria-pressed',labelsOn)};
+function syncPlay(){$('playBtn').setAttribute('aria-pressed',playing);$('pp').setAttribute('d',playing?'M7 5h4v14H7zM13 5h4v14h-4z':'M8 5l11 7-11 7z')}
+const setPlay=p=>{playing=p;syncPlay()};
+$('playBtn').onclick=()=>{setPlay(!playing);blip(500)};
+$('voiceBtn').onclick=e=>{voiceOn=!voiceOn;e.currentTarget.setAttribute('aria-pressed',voiceOn);if(!voiceOn)try{speechSynthesis.cancel()}catch(x){}};
+$('langBtn').onclick=()=>{lang=lang==='bn'?'en':'bn';try{localStorage.setItem('mse-sky-lang',lang)}catch(e){}applyLang();openLesson(LI);if($('ov').style.display==='grid')closeCard()};
+function applyLang(){document.documentElement.lang=lang;$('langBtn').textContent=lang==='bn'?'EN':'বাং';if(APP.onLang)APP.onLang()}
+$('rng').addEventListener('input',e=>{if(CUR.slider&&CUR.slider.input)CUR.slider.input(e.target.value/1000)});
+function openCard(html){$('card').innerHTML=html;$('ov').style.display='grid';$('card').querySelector('button')?.focus()}
+function closeCard(){$('ov').style.display='none'}
+function showAyah(){const a=CUR.ayah;blip(760,.25);const ref=a.ref.map(([s,v])=>`${bnNum(s)}:${bnNum(v)}`).join(', ');
+ openCard(`<h2>${lang==='bn'?'কুরআন থেকে':'From the Quran'}</h2><span class="ref">${T(a.sn)} ${ref}</span><div class="ar">${a.ar}</div><div class="tr">${lang==='bn'?a.bn:a.en}</div>${lang==='bn'?`<div class="tr en">${a.en}</div>`:''}<div class="think">${T(a.think)}</div><div class="src">${lang==='bn'?'বাংলা অনুবাদ: মুহিউদ্দীন খান • English: Saheeh International':'Bangla: Muhiuddin Khan • English: Saheeh International'}</div><div id="cardBtns"><button class="cb" id="cBack">‹ ${lang==='bn'?'ফিরে যাই':'Back'}</button><button class="cb ic" id="cSay" aria-label="Listen"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/></svg></button><button class="cb go" id="cNext">${lang==='bn'?'খেলা শুরু ›':'Quiz time ›'}</button></div>`);
+ say((lang==='bn'?a.bn:a.en)+'. '+T(a.think));
+ $('cBack').onclick=closeCard;$('cSay').onclick=()=>say(lang==='bn'?a.bn:a.en);$('cNext').onclick=()=>showQuiz(0,0)}
+function showQuiz(qi,score){const Q=CUR.quiz[qi];
+ const opts=Q.o.map(([ic,lab,ok])=>`<button class="opt" data-ok="${ok?1:0}">${icon(ic)}<span>${typeof lab==='number'?'':T(lab)}</span></button>`).join('');
+ openCard(`<h2>${T(Q.q)}</h2><div class="sm" style="opacity:.6">${lang==='bn'?'প্রশ্ন':'Question'} ${bnNum(qi+1)}/${bnNum(CUR.quiz.length)}</div><div class="opts">${opts}</div>`);say(T(Q.q));
+ let tries=0;$('card').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(b.dataset.ok==='1'){b.classList.add('ok');blip(880,.25);say(lang==='bn'?'শাবাশ! ঠিক হয়েছে!':'Well done! That is right!');const sc=score+(tries===0?1:0);setTimeout(()=>qi+1<CUR.quiz.length?showQuiz(qi+1,sc):showDone(sc),1100)}else{tries++;b.classList.add('no');blip(220,.2,'triangle');say(lang==='bn'?'আবার চেষ্টা করো!':'Try again!');setTimeout(()=>b.classList.remove('no'),500)}})}
+function showDone(sc){done[CUR.id]=1;saveDone();renderRail();const nx=(LI+1)%LESSONS.length;
+ openCard(`<div class="bigstar">${'★'.repeat(sc+1)}</div><h2>${lang==='bn'?'মাশাআল্লাহ! তুমি পেরেছ!':'MashaAllah! You did it!'}</h2><p class="tr">${lang==='bn'?'তুমি একটি নতুন তারা পেলে।':'You earned a new star.'}</p><div id="cardBtns"><button class="cb" id="cAgain">${lang==='bn'?'আবার খেলি':'Play again'}</button><button class="cb go" id="cNx">${T(LESSONS[nx].t)} ›</button></div>`);
+ say(lang==='bn'?'মাশাআল্লাহ! তুমি পেরেছ!':'MashaAllah! You did it!');blip(660,.15);setTimeout(()=>blip(880,.2),160);setTimeout(()=>blip(1100,.3),330);
+ $('cAgain').onclick=()=>{closeCard();openLesson(LI)};$('cNx').onclick=()=>{closeCard();openLesson(nx)}}
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeCard()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeCard();if($('ov').style.display==='grid')return;if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')$('nextBtn').click();if(e.key==='ArrowLeft'&&SI>0)$('backBtn').click()});
+
+/* pointer */
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let down=null,dragging=false;
+function setNdc(e){const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera)}
+function pickIn(list){const h=ray.intersectObjects(list,true);if(!h.length)return null;let o=h[0].object;while(o&&!o.userData.pick)o=o.parent;return o?{obj:o,hit:h[0]}:null}
+canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};setNdc(e);if(CUR.onDown&&CUR.onDown(ray)){dragging=true;controls.enabled=false;try{canvas.setPointerCapture(e.pointerId)}catch(x){}}});
+canvas.addEventListener('pointermove',e=>{if(!dragging)return;setNdc(e);CUR.onMove&&CUR.onMove(ray)});
+addEventListener('pointerup',e=>{if(dragging){dragging=false;controls.enabled=true;CUR.onUp&&CUR.onUp();down=null;return}if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(moved>8||e.target!==canvas)return;setNdc(e);CUR.onTap&&CUR.onTap(ray)});
+
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);composer.setSize(w,h);bloom.resolution.set(w/2,h/2);camera.aspect=w/h;camera.fov=(w<h?62:45)+fovAdd;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);
+const clock=new THREE.Clock();let el=0;let insetK=0;
+function frame(){const dt=Math.min(clock.getDelta(),.05);el+=dt;for(const m of twinklers)m.uniforms.t.value=el;
+ if(CUR.update)CUR.update(dt,el);
+ if(CUR.inset&&(insetK+=dt)>.08){insetK=0;const c=$('insetC');const r=CUR.inset.draw(c.getContext('2d'),c.width,c.height)||{};$('insetBig').textContent=T(r.big);$('insetSm').textContent=T(r.sm)}
+ if(CUR.slider&&CUR.slider.value&&document.activeElement!==$('rng'))$('rng').value=Math.round(CUR.slider.value()*1000);
+ stepCam(dt);if(!fly&&!CUR.noControls)controls.update();if(upView){camera.up.lerp(upView,.08).normalize();camera.lookAt(controls.target)}else if(fly||CUR.noControls)camera.lookAt(controls.target);
+ composer.render();updateLabels();requestAnimationFrame(frame)}
+function boot(app){APP=app;LESSONS=app.lessons;LESSONS.forEach(l=>{if(!l.g.parent)scene.add(l.g)});applyLang();resize();
+ let start=0;try{const h=location.hash.slice(1);const k=LESSONS.findIndex(l=>l.id===h);if(k>=0)start=k}catch(e){}
+ camera.position.set(0,40,70);controls.target.set(0,0,0);openLesson(start);
+ requestAnimationFrame(()=>{frame();setTimeout(()=>{$('load').style.display='none'},300)});
+ window.__k3={LESSONS,openLesson,goStep,showAyah,showQuiz,get CUR(){return CUR},app};}
+
+/* ===== Star Map (constellations) ===== */
+const B=(bn,en)=>({bn,en});
+const D2R=Math.PI/180, LAT=23.8*D2R, R=90, EYE=V(0,1.6,0);
+/* named stars: [key, RA hours, Dec deg, mag, colour] */
+const ST={
+ betel:[5.919,7.41,.5,'#ffad6b'],rigel:[5.242,-8.20,.1,'#cfe0ff'],bella:[5.419,6.35,1.6,'#dfe8ff'],saiph:[5.796,-9.67,2.1,'#dfe8ff'],alnitak:[5.679,-1.94,1.8,'#e6eeff'],alnilam:[5.604,-1.20,1.7,'#e6eeff'],mintaka:[5.533,-.30,2.2,'#e6eeff'],meissa:[5.585,9.93,3.4,'#e6eeff'],
+ dubhe:[11.062,61.75,1.8,'#ffe2b0'],merak:[11.031,56.38,2.4,'#fff'],phecda:[11.897,53.69,2.4,'#fff'],megrez:[12.257,57.03,3.3,'#fff'],alioth:[12.900,55.96,1.8,'#fff'],mizar:[13.399,54.93,2.2,'#fff'],alkaid:[13.792,49.31,1.9,'#e6eeff'],
+ polaris:[2.530,89.26,2.0,'#fff6d8'],
+ caph:[.153,59.15,2.3,'#fff'],schedar:[.675,56.54,2.2,'#ffe2b0'],gcas:[.945,60.72,2.2,'#e6eeff'],ruchbah:[1.430,60.24,2.7,'#fff'],segin:[1.907,63.67,3.4,'#e6eeff'],
+ sirius:[6.752,-16.72,-1.46,'#d8e6ff'],mirzam:[6.378,-17.96,2.0,'#e6eeff'],adhara:[6.977,-28.97,1.5,'#e6eeff'],wezen:[7.140,-26.39,1.8,'#fff6d8'],aludra:[7.402,-29.30,2.4,'#e6eeff'],
+ aldeb:[4.599,16.51,.9,'#ffb070'],elnath:[5.438,28.61,1.65,'#e6eeff'],ztau:[5.627,21.14,3.0,'#e6eeff'],gtau:[4.330,15.63,3.6,'#ffe2b0'],dtau:[4.382,17.54,3.8,'#ffe2b0'],etau:[4.477,19.18,3.5,'#ffe2b0'],ttau:[4.479,15.87,3.4,'#fff'],
+ alcyone:[3.791,24.11,2.9,'#dfe8ff'],atlas:[3.819,24.05,3.6,'#dfe8ff'],electra:[3.748,24.11,3.7,'#dfe8ff'],maia:[3.763,24.37,3.9,'#dfe8ff'],merope:[3.772,23.95,4.2,'#dfe8ff'],taygeta:[3.754,24.47,4.3,'#dfe8ff'],pleione:[3.819,24.14,5.0,'#dfe8ff'],
+ regulus:[10.140,11.97,1.4,'#dfe8ff'],eleo:[10.122,16.76,3.5,'#fff'],algieba:[10.333,19.84,2.0,'#ffe2b0'],zleo:[10.278,23.42,3.4,'#fff'],muleo:[9.879,26.01,3.9,'#ffe2b0'],epsleo:[9.764,23.77,3.0,'#fff6d8'],zosma:[11.235,20.52,2.6,'#fff'],chertan:[11.237,15.43,3.3,'#fff'],denebola:[11.818,14.57,2.1,'#fff'],
+ antares:[16.490,-26.43,1.0,'#ff7a5a'],graffias:[16.091,-19.81,2.6,'#e6eeff'],dsco:[16.006,-22.62,2.3,'#e6eeff'],pisco:[15.981,-26.11,2.9,'#e6eeff'],ssco:[16.353,-25.59,2.9,'#e6eeff'],tsco:[16.598,-28.22,2.8,'#e6eeff'],esco:[16.836,-34.29,2.3,'#ffe2b0'],musco:[16.864,-38.05,3.0,'#e6eeff'],zsco:[16.910,-42.36,3.6,'#ffe2b0'],etsco:[17.203,-43.24,3.3,'#fff'],thsco:[17.622,-43.00,1.9,'#fff6d8'],isco:[17.793,-40.13,3.0,'#fff'],ksco:[17.708,-39.03,2.4,'#e6eeff'],shaula:[17.560,-37.10,1.6,'#e6eeff'],
+ deneb:[20.690,45.28,1.25,'#fff'],sadr:[20.370,40.26,2.2,'#fff6d8'],gienah:[20.770,33.97,2.5,'#ffe2b0'],dcyg:[19.750,45.13,2.9,'#e6eeff'],albireo:[19.512,27.96,3.1,'#ffd08a']};
+const CON=[
+ {k:'orion',n:B('কালপুরুষ (ওরিয়ন)','Orion'),ar:'الجبار',s:['betel','bella','meissa','mintaka','alnilam','alnitak','saiph','rigel'],l:[['meissa','betel'],['meissa','bella'],['betel','alnitak'],['bella','mintaka'],['mintaka','alnilam'],['alnilam','alnitak'],['alnitak','saiph'],['mintaka','rigel']],f:B('কালপুরুষ — এক শিকারির ছবি। মাঝখানে এক সারিতে তিনটি তারা — তার কোমরবন্ধ।','Orion — the hunter. Three stars in a row make his belt.')},
+ {k:'uma',n:B('সপ্তর্ষিমণ্ডল','Big Dipper'),ar:'بنات نعش',s:['dubhe','merak','phecda','megrez','alioth','mizar','alkaid'],l:[['alkaid','mizar'],['mizar','alioth'],['alioth','megrez'],['megrez','dubhe'],['dubhe','merak'],['merak','phecda'],['phecda','megrez']],f:B('সপ্তর্ষিমণ্ডল — সাতটি তারা, দেখতে হাতলওয়ালা চামচের মতো।','The Big Dipper — seven stars shaped like a big spoon.')},
+ {k:'cas',n:B('ক্যাসিওপিয়া','Cassiopeia'),ar:'ذات الكرسي',s:['caph','schedar','gcas','ruchbah','segin'],l:[['caph','schedar'],['schedar','gcas'],['gcas','ruchbah'],['ruchbah','segin']],f:B('ক্যাসিওপিয়া দেখতে ইংরেজি W অক্ষরের মতো।','Cassiopeia looks like the letter W.')},
+ {k:'cma',n:B('বৃহৎ লুব্ধক','Canis Major'),ar:'الكلب الأكبر',s:['sirius','mirzam','wezen','adhara','aludra'],l:[['mirzam','sirius'],['sirius','wezen'],['wezen','adhara'],['wezen','aludra']],f:B('এর মধ্যে আছে লুব্ধক — রাতের আকাশের সবচেয়ে উজ্জ্বল তারা।','It holds Sirius — the brightest star in the night sky.')},
+ {k:'tau',n:B('বৃষ (ষাঁড়)','Taurus'),ar:'الثور',s:['aldeb','elnath','ztau','gtau','dtau','etau','ttau'],l:[['gtau','dtau'],['dtau','etau'],['etau','elnath'],['gtau','ttau'],['ttau','aldeb'],['aldeb','ztau']],f:B('বৃষ — ষাঁড়ের মাথা। লাল চোখের মতো তারাটার নাম আলদেবারান।','Taurus — the bull\'s head. Its red eye is the star Aldebaran.')},
+ {k:'leo',n:B('সিংহ','Leo'),ar:'الأسد',s:['regulus','eleo','algieba','zleo','muleo','epsleo','zosma','chertan','denebola'],l:[['regulus','eleo'],['eleo','algieba'],['algieba','zleo'],['zleo','muleo'],['muleo','epsleo'],['algieba','zosma'],['zosma','denebola'],['denebola','chertan'],['chertan','regulus'],['zosma','chertan']],f:B('সিংহ — বসে থাকা এক সিংহ। লেজের তারার নাম দেনেবোলা, মানে "সিংহের লেজ"।','Leo — a resting lion. The tail star Denebola means "the lion\'s tail".')},
+ {k:'sco',n:B('বৃশ্চিক','Scorpius'),ar:'العقرب',s:['graffias','dsco','pisco','ssco','antares','tsco','esco','musco','zsco','etsco','thsco','isco','ksco','shaula'],l:[['graffias','dsco'],['dsco','pisco'],['dsco','ssco'],['ssco','antares'],['antares','tsco'],['tsco','esco'],['esco','musco'],['musco','zsco'],['zsco','etsco'],['etsco','thsco'],['thsco','isco'],['isco','ksco'],['ksco','shaula']],f:B('বৃশ্চিক — বিছার মতো বাঁকা লেজ। লাল তারা আন্তারেস হলো তার হৃদয়।','Scorpius — a scorpion with a curly tail. Red Antares is its heart.')},
+ {k:'cyg',n:B('সিগনাস (রাজহাঁস)','Cygnus (Swan)'),ar:'الدجاجة',s:['deneb','sadr','gienah','dcyg','albireo'],l:[['deneb','sadr'],['sadr','albireo'],['dcyg','sadr'],['sadr','gienah']],f:B('সিগনাস — উড়ন্ত রাজহাঁস। লেজের তারার নাম দেনেব, মানে "লেজ"।','Cygnus — a flying swan. Its tail star Deneb means "tail".')}];
+const NAMES={betel:B('বেটেলজিউস','Betelgeuse'),rigel:B('রিগেল','Rigel'),alnitak:B('আলনিতাক','Alnitak'),alnilam:B('আলনিলাম','Alnilam'),mintaka:B('মিনতাকা','Mintaka'),polaris:B('ধ্রুবতারা','Pole Star'),sirius:B('লুব্ধক (শি\'রা)','Sirius'),aldeb:B('আলদেবারান','Aldebaran'),antares:B('আন্তারেস','Antares'),deneb:B('দেনেব','Deneb'),regulus:B('রেগুলাস','Regulus'),denebola:B('দেনেবোলা','Denebola'),dubhe:B('দুবহে','Dubhe'),alcyone:B('কৃত্তিকা','Pleiades')};
+const PLE=['alcyone','atlas','electra','maia','merope','taygeta','pleione'];
+const G=new THREE.Group();
+const keys=Object.keys(ST);const KI={};keys.forEach((k,i)=>KI[k]=i);
+const named=new THREE.BufferGeometry();
+const nStars=pointsMat(named,new Array(keys.length*3).fill(0),keys.map(k=>clamp(17-ST[k][2]*3.4,5,30)*(k==='sirius'?1.3:PLE.includes(k)?1.5:1)),keys.map(()=>rnd()*TAU),keys.flatMap(k=>{const c=new THREE.Color(ST[k][3]);return[c.r,c.g,c.b]}));G.add(nStars);
+const BGN=1600,bgRA=[],bgDec=[];for(let i=0;i<BGN;i++){bgRA.push(rnd()*24);bgDec.push(Math.asin(rnd()*2-1)/D2R)}
+const bgG=new THREE.BufferGeometry();const bgStars=pointsMat(bgG,new Array(BGN*3).fill(0),bgRA.map(()=>rnd()<.05?6:2.2+rnd()*2.6),bgRA.map(()=>rnd()*TAU),bgRA.flatMap(()=>{const c=new THREE.Color().setHSL(.6,.3,.75+rnd()*.25);return[c.r,c.g,c.b]}));G.add(bgStars);
+// milky-way-ish glow band
+const allSeg=[];CON.forEach(c=>c.l.forEach(([a,b])=>allSeg.push([c.k,a,b])));
+const lineG=new THREE.BufferGeometry();lineG.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(allSeg.length*6),3));lineG.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(allSeg.length*6),3));
+const lines=new THREE.LineSegments(lineG,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.85}));lines.frustumCulled=false;G.add(lines);
+const pointer=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0,0,0),V(0,0,0)]),new THREE.LineDashedMaterial({color:0xffffff,dashSize:2,gapSize:1.5,transparent:true,opacity:.8}));pointer.frustumCulled=false;G.add(pointer);
+const anchors={};keys.forEach(k=>{const a=new THREE.Object3D();G.add(a);anchors[k]=a});
+const pos={};
+let LST=5.5,showCon={},lit={},litCon=null;
+function horiz(raH,decD){const H=(LST-raH)*15*D2R,d=decD*D2R;const sa=Math.sin(LAT)*Math.sin(d)+Math.cos(LAT)*Math.cos(d)*Math.cos(H);const alt=Math.asin(sa);const az=Math.atan2(-Math.cos(d)*Math.sin(H),Math.sin(d)*Math.cos(LAT)-Math.cos(d)*Math.sin(LAT)*Math.cos(H));return[az,alt]}
+const dirV=(az,alt,r=1)=>V(Math.sin(az)*Math.cos(alt)*r,Math.sin(alt)*r,-Math.cos(az)*Math.cos(alt)*r);
+function updSky(){const p=named.attributes.position.array;keys.forEach((k,i)=>{const[az,alt]=horiz(ST[k][0],ST[k][1]);const v=dirV(az,alt,R).add(EYE);pos[k]=v;p[i*3]=v.x;p[i*3+1]=v.y;p[i*3+2]=v.z;anchors[k].position.copy(v)});named.attributes.position.needsUpdate=true;
+ const q=bgG.attributes.position.array;for(let i=0;i<BGN;i++){const[az,alt]=horiz(bgRA[i],bgDec[i]);const v=dirV(az,alt,R+2);q[i*3]=v.x;q[i*3+1]=v.y+1.6;q[i*3+2]=v.z}bgG.attributes.position.needsUpdate=true;
+ const lp=lineG.attributes.position.array,lc=lineG.attributes.color.array;const gold=new THREE.Color(1.2,.95,.4),soft=new THREE.Color(.45,.55,.85),off=new THREE.Color(0,0,0);
+ allSeg.forEach(([ck,a,b],i)=>{const vis=showCon[ck]&&(litCon!==ck||(lit[a]&&lit[b]));const col=vis?(litCon===ck||showCon[ck]==='hi'?gold:soft):off;const A=pos[a],Bp=pos[b];lp.set([A.x,A.y,A.z,Bp.x,Bp.y,Bp.z],i*6);lc.set([col.r,col.g,col.b,col.r,col.g,col.b],i*6)});lineG.attributes.position.needsUpdate=true;lineG.attributes.color.needsUpdate=true;
+ if(pointer.visible){pointer.geometry.setFromPoints([pos.merak,pos.dubhe,pos.polaris]);pointer.computeLineDistances()}
+ labs.forEach(L=>{L.show=L.want&&anchors[L.k].position.y>2})}
+/* ground & horizon */
+const ground=new THREE.Mesh(new THREE.CircleGeometry(400,64).rotateX(-Math.PI/2),toon(0x113a2a));G.add(ground);
+for(let i=0;i<26;i++){const a=i/26*TAU,r=70+rnd()*10;const h=new THREE.Mesh(new THREE.SphereGeometry(8+rnd()*10,16,8,0,TAU,0,Math.PI/2),toon(0x0c2c20));h.scale.y=.35+rnd()*.3;h.position.set(Math.sin(a)*r,-.5,-Math.cos(a)*r);G.add(h)}
+const mq=mosque(2.4);mq.position.set(-16,0,-30);mq.rotation.y=.5;G.add(mq);
+const pl1=palm(1.6);pl1.position.set(14,0,-26);G.add(pl1);const pl2=palm(1.3);pl2.position.set(24,0,20);G.add(pl2);const pl3=palm(1.4);pl3.position.set(-26,0,16);G.add(pl3);
+const compass=[];
+[[0,'উত্তর','North'],[90,'পূর্ব','East'],[180,'দক্ষিণ','South'],[270,'পশ্চিম','West']].forEach(([az,bn,en])=>{const sbn=textSprite(bn,{bg:'#fff8e8',col:'#1d1a4a',h:3.2}),sen=textSprite(en,{bg:'#fff8e8',col:'#1d1a4a',h:3.2});const p=dirV(az*D2R,.06,60);sbn.position.copy(p);sen.position.copy(p);sbn.userData.lang='bn';sen.userData.lang='en';G.add(sbn,sen);compass.push(sbn,sen)});
+function syncCompass(){compass.forEach(s=>s.visible=s.userData.lang===lang)}
+const kidS=kid(1.1,0x54b8ff);kidS.position.set(1.2,0,-3.2);kidS.rotation.set(-.35,-.4,0);G.add(kidS);
+const labs=[];
+function starLabel(k,t,cls=''){const L=addLabel(anchors[k],t||NAMES[k],cls,0,G);L.k=k;L.want=false;labs.push(L);return L}
+const beltL=null;const LB={};Object.keys(NAMES).forEach(k=>LB[k]=starLabel(k,NAMES[k],'big'));LB.belt=starLabel('alnilam',B('কোমরবন্ধের ৩ তারা','The 3 belt stars'),'big');CON.forEach(c=>{const mid=c.s[Math.floor(c.s.length/2)];c.L=starLabel(c.k==='orion'?'meissa':c.k==='uma'?'megrez':c.k==='cas'?'gcas':c.k==='cma'?'wezen':c.k==='tau'?'elnath':c.k==='leo'?'zleo':c.k==='sco'?'tsco':'sadr',c.n)});
+function want(list){labs.forEach(L=>L.want=false);list.forEach(L=>L.want=true)}
+/* view helpers */
+function look(azD,altD,d=1.6){const dv=dirV(azD*D2R,altD*D2R,1);flyTo(EYE.clone().sub(dv),EYE.clone(),d)}
+function nearestStar(r,list,maxDeg=4){let best=null,bd=1e9;for(const k of list){const v=pos[k].clone().sub(r.ray.origin).normalize();const a=v.angleTo(r.ray.direction)/D2R;if(a<bd){bd=a;best=k}}return bd<maxDeg?best:null}
+let spinRate=0,target=null;
+const ENV={hemi:.55,hemiCol:0x8fa8ff,hemiGround:0x0a2018,dir:{pos:V(-20,30,10),i:.5,c:0x9fb2ff},top:'#141055',bot:'#2a2468',glow:.9,stars:false,minD:1,maxD:1,rotate:true,zoom:false,fovAdd:14,bloom:.9};
+controls.rotateSpeed=-.35;
+/* connect game */
+function startConnect(ck){litCon=ck;lit={};showCon={[ck]:true};const c=CON.find(x=>x.k===ck);want([]);updSky();setCap({bn:'তারাগুলো একটা একটা করে ছোঁও — রেখা জুড়ে '+c.n.bn+' তৈরি হবে!',en:'Tap the stars one by one — lines will join to make '+c.n.en+'!'},true)}
+function tapConnect(r){const c=CON.find(x=>x.k===litCon);const k=nearestStar(r,c.s,5);if(!k||lit[k])return;lit[k]=true;blip(480+Object.keys(lit).length*60,.18);updSky();
+ if(c.s.every(s=>lit[s])){litCon=null;showCon={[c.k]:'hi'};blip(880,.3);c.L.want=true;updSky();setCap({bn:'শাবাশ! তুমি '+c.n.bn+' এঁকেছ! '+c.f.bn,en:'Well done! You drew '+c.n.en+'! '+c.f.en},true)}}
+const monthN=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'],monthE=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const lstOfMonth=m=>(((m-9.7)*2-3)%24+24)%24; // ~9pm local sidereal time; m=1..13
+let monthV=1;
+function inset(x,w,h){const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#141055');g.addColorStop(1,'#2a2468');x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='#ffc531';x.font='800 54px "Baloo Da 2",sans-serif';x.textAlign='center';const m=Math.floor(monthV-1)%12;x.fillText(lang==='bn'?monthN[m]:monthE[m],w/2,h*.45);x.font='700 34px "Baloo Da 2",sans-serif';x.fillStyle='#fff';x.fillText(lang==='bn'?'রাত ৯টার আকাশ':'Sky at 9 pm',w/2,h*.72);return{big:'',sm:''}}
+
+/* ---- lessons ---- */
+const LIC={
+ orion:'<svg viewBox="0 0 48 48"><g stroke="#ffc531" stroke-width="2"><path d="M14 8l-2 12 8 6 8-6-2-12M20 26l-6 14M28 20l6 18"/></g><g fill="#fff8e8" stroke="#1d1a4a" stroke-width="1.5"><circle cx="14" cy="8" r="3.5" fill="#ff9a5c"/><circle cx="26" cy="8" r="3"/><circle cx="20" cy="22" r="2.5"/><circle cx="24" cy="21" r="2.5"/><circle cx="16" cy="23" r="2.5"/><circle cx="14" cy="40" r="3"/><circle cx="34" cy="38" r="3.5" fill="#bcd8ff"/></g></svg>',
+ pole:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="none" stroke="#54b8ff" stroke-width="2" stroke-dasharray="4 3"/><circle cx="24" cy="24" r="10" fill="none" stroke="#54b8ff" stroke-width="2" stroke-dasharray="4 3"/><path d="M24 15l2.5 6 6 .5-4.6 4 1.4 6L24 28l-5.3 3.5 1.4-6-4.6-4 6-.5z" fill="#ffc531" stroke="#1d1a4a" stroke-width="1.5"/></svg>',
+ sirius:'<svg viewBox="0 0 48 48"><path d="M24 4l4 16 16 4-16 4-4 16-4-16-16-4 16-4z" fill="#d8e6ff" stroke="#1d1a4a" stroke-width="2" stroke-linejoin="round"/><circle cx="24" cy="24" r="5" fill="#fff"/></svg>',
+ names:'<svg viewBox="0 0 48 48"><rect x="6" y="8" width="36" height="32" rx="6" fill="#fff8e8" stroke="#1d1a4a" stroke-width="2.5"/><path d="M14 30c4 2 10 2 14-2M30 18a3 3 0 1 0 0 .1" stroke="#25c4a0" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M36 10l1.5 3.5 3.5.3-2.7 2.3.8 3.6-3.1-2-3.1 2 .8-3.6-2.7-2.3 3.5-.3z" fill="#ffc531" stroke="#1d1a4a" stroke-width="1.2"/></svg>'
+};
+const L1={id:'orion',g:G,icon:LIC.orion,t:B('তারার ছবি — কালপুরুষ','Star Pictures — Orion'),env:ENV,
+ home:()=>look(180,56),enter:()=>{LST=5.5;showCon={};litCon=null;pointer.visible=false;want([]);updSky();syncCompass()},
+ steps:[
+  {t:B('রাতের আকাশ দেখো — বাংলাদেশের শীতের রাত। কত তারা!','Look at the night sky — a winter night in Bangladesh. So many stars!'),go:()=>{showCon={};want([]);updSky();look(180,50)}},
+  {t:B('অনেক আগে থেকে মানুষ কাছাকাছি তারাগুলো জুড়ে ছবি কল্পনা করত। এই ছবিগুলোকে বলে তারামণ্ডল।','Long ago, people joined nearby stars to imagine pictures. These star pictures are called constellations.'),go:()=>{showCon={orion:true,tau:true,cma:true};updSky();look(172,54)}},
+  {t:B('এটা কালপুরুষ। মাঝখানে এক সারিতে তিনটি তারা — তার কোমরবন্ধ।','This is Orion. Three stars in a row in the middle make his belt.'),go:()=>{showCon={orion:'hi'};want([LB.belt]);updSky();look(180,58)}},
+  {t:B('তারার রং আলাদা! বেটেলজিউস কমলা-লাল, আর রিগেল নীলচে-সাদা।','Stars have different colours! Betelgeuse is orange-red and Rigel is blue-white.'),go:()=>{want([LB.betel,LB.rigel]);updSky();look(180,58)}},
+  {t:B('তারাগুলো আসলে অনেক দূরের বিশাল সূর্য। এত দূরে বলে এত ছোট দেখায়।','Stars are really huge suns, very far away. That is why they look so small.'),go:()=>{want([]);showCon={};updSky();look(150,30)}},
+  {t:B('এবার তুমি কালপুরুষ আঁকো! প্রতিটি তারা ছুঁয়ে দাও।','Now you draw Orion! Tap each star.'),go:()=>{look(180,58);startConnect('orion')},hint:B('উজ্জ্বল তারাগুলো ছোঁও • টেনে আকাশ ঘোরাও','Tap the bright stars • drag to look around')}],
+ onTap:r=>{if(litCon)tapConnect(r);else{const k=nearestStar(r,keys,3);if(k&&NAMES[k]){want([LB[k]]);updSky();blip(700);setCap(NAMES[k],true)}}},
+ update:()=>{},
+ ayah:{ref:[[37,6]],sn:B('সূরা আস-সাফফাত','Surah As-Saffat'),ar:'إِنَّا زَيَّنَّا ٱلسَّمَآءَ ٱلدُّنۡيَا بِزِينَةٍ ٱلۡكَوَاكِبِ',bn:'নিশ্চয় আমি নিকটবর্তী আকাশকে তারকারাজির দ্বারা সুশোভিত করেছি।',en:'Indeed, We have adorned the nearest heaven with an adornment of stars.',think:B('আল্লাহ তারা দিয়ে আকাশকে সাজিয়েছেন — যেন ঝলমলে বাতি দিয়ে সাজানো ঘর!','Allah decorated the sky with stars — like a room lit with sparkling lights!')},
+ quiz:[{q:B('তারার ছবিকে কী বলে?','What do we call a star picture?'),o:[[LIC.orion,B('তারামণ্ডল','Constellation'),1],[IC.moon,B('চাঁদ','Moon')],[IC.sun,B('সূর্য','Sun')]]},
+       {q:B('কালপুরুষের কোমরবন্ধে কয়টি তারা?','How many stars are in Orion\'s belt?'),o:[[2,2],[3,3,1],[5,5]]}]};
+
+const L2={id:'pole',g:G,icon:LIC.pole,t:B('ধ্রুবতারা — উত্তর দিক','The Pole Star Shows North'),env:ENV,
+ home:()=>look(0,32),enter:()=>{LST=10.5;spinRate=0;showCon={uma:'hi',cas:true};pointer.visible=true;want([]);updSky();syncCompass()},
+ slider:{l:IC.night,r:IC.star,bg:'linear-gradient(90deg,#141055,#3a2f8a 50%,#141055)',input:v=>{setPlay(false);spinRate=0;LST=(10.5+v*24)%24;updSky()},value:()=>(((LST-10.5)%24+24)%24)/24},
+ steps:[
+  {t:B('এবার উত্তর দিকে তাকাও। এই সাতটি তারা সপ্তর্ষিমণ্ডল — দেখতে বড় চামচের মতো।','Now look north. These seven stars are the Big Dipper — like a big spoon.'),go:()=>{spinRate=0;showCon={uma:'hi'};pointer.visible=false;want([CON[1].L]);updSky();look(10,38)}},
+  {t:B('চামচের মুখের দুটি তারা ধরে সোজা এগিয়ে গেলে পাবে ধ্রুবতারা!','Follow the two stars at the end of the spoon in a straight line — and you reach the Pole Star!'),go:()=>{pointer.visible=true;want([LB.polaris,LB.dubhe]);updSky();look(4,30)}},
+  {t:B('সারা রাত আকাশ ধীরে ধীরে ঘোরে। কিন্তু ধ্রুবতারা প্রায় একই জায়গায় থাকে — সবসময় উত্তরে।','The whole sky slowly turns during the night. But the Pole Star stays almost still — always in the north.'),go:()=>{showCon={uma:'hi',cas:true};want([LB.polaris,CON[2].L,CON[1].L]);setPlay(true);spinRate=1.6;look(0,28)}},
+  {t:B('আরবরা ধ্রুবতারাকে বলত "আল-জাদি"। মরুভূমি আর সাগরে মানুষ এই তারা দেখে দিক চিনত।','Arab travellers called it al-Jadi. In deserts and at sea, people found their way by it.'),go:()=>{spinRate=.4;look(0,26)}},
+  {t:B('এবার স্লাইডার টেনে রাত এগিয়ে নাও — দেখো আকাশ ধ্রুবতারার চারপাশে ঘোরে!','Now drag the slider to move through the night — watch the sky turn around the Pole Star!'),go:()=>{setPlay(false);spinRate=0;look(0,28)},hint:B('স্লাইডার টানো','Drag the slider')}],
+ onTap:r=>{const k=nearestStar(r,['polaris','dubhe','merak'],4);if(k==='polaris'){blip(880,.3);want([LB.polaris]);updSky();setCap(B('ধ্রুবতারা! যেদিকে ধ্রুবতারা, সেদিকে উত্তর।','The Pole Star! Wherever it is, that way is North.'),true)}},
+ update:(dt)=>{if(spinRate&&playing){LST=(LST+dt*spinRate)%24;updSky()}},
+ ayah:{ref:[[16,16]],sn:B('সূরা আন-নাহল','Surah An-Nahl'),ar:'وَعَلَٰمَٰتٖۚ وَبِٱلنَّجۡمِ هُمۡ يَهۡتَدُونَ',bn:'এবং তিনি পথ নির্ণয়ক বহু চিহ্ন সৃষ্টি করেছেন, এবং তারকা দ্বারা ও মানুষ পথের নির্দেশ পায়।',en:'And landmarks. And by the stars they are [also] guided.',think:B('আল্লাহ তারা দিয়েছেন পথ চেনার জন্য। ধ্রুবতারা দেখে আমরা উত্তর চিনি।','Allah gave us the stars to find our way. The Pole Star shows us North.')},
+ quiz:[{q:B('ধ্রুবতারা কোন দিকে থাকে?','Which direction is the Pole Star?'),o:[[svg('<rect width="80" height="80" rx="18" fill="#26206b"/><path d="M40 12l10 24H30z" fill="#ff6b5b"/><path d="M40 68l10-24H30z" fill="#fff"/><text x="40" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">N</text>'),B('উত্তর','North'),1],[svg('<rect width="80" height="80" rx="18" fill="#26206b"/><path d="M68 40L44 50V30z" fill="#ff6b5b"/><path d="M12 40l24 10V30z" fill="#fff"/>'),B('পূর্ব','East')],[svg('<rect width="80" height="80" rx="18" fill="#26206b"/><path d="M40 68L30 44h20z" fill="#ff6b5b"/><path d="M40 12L30 36h20z" fill="#fff"/>'),B('দক্ষিণ','South')]]},
+       {q:B('সপ্তর্ষিমণ্ডলে কয়টি তারা?','How many stars are in the Big Dipper?'),o:[[5,5],[7,7,1],[9,9]]}]};
+
+const L3={id:'sirius',g:G,icon:LIC.sirius,t:B('সবচেয়ে উজ্জ্বল তারা — লুব্ধক','The Brightest Star — Sirius'),env:ENV,
+ home:()=>look(188,50),enter:()=>{LST=6.9;spinRate=0;showCon={orion:'hi',cma:true};pointer.visible=false;want([]);updSky();syncCompass()},
+ steps:[
+  {t:B('আবার কালপুরুষকে খুঁজে নাও। তার কোমরবন্ধের তিন তারা দেখছ?','Find Orion again. Can you see the three stars of his belt?'),go:()=>{showCon={orion:'hi'};want([CON[0].L]);updSky();look(195,55)}},
+  {t:B('কোমরবন্ধ বরাবর নিচে বাঁ দিকে চলো… এই যে সবচেয়ে ঝলমলে তারা — লুব্ধক!','Follow the belt down to the left… here is the brightest, most sparkling star — Sirius!'),go:()=>{showCon={orion:'hi',cma:'hi'};want([LB.sirius]);updSky();look(185,48)}},
+  {t:B('রাতের আকাশে লুব্ধকের চেয়ে উজ্জ্বল কোনো তারা নেই। আরবিতে এর নাম আশ-শি\'রা।','No star in the night sky is brighter than Sirius. In Arabic its name is ash-Shi\'ra.'),go:()=>{look(180,46)}},
+  {t:B('কুরআনে আল্লাহ এই তারার নাম নিয়েছেন — তিনিই শি\'রার রব!','In the Quran, Allah names this very star — He is the Lord of Sirius!'),go:()=>{look(180,46)}},
+  {t:B('এবার খেলো: আকাশের সবচেয়ে উজ্জ্বল তারাটা খুঁজে ছুঁয়ে দাও!','Your turn: find and tap the brightest star in the sky!'),go:()=>{showCon={};want([]);updSky();look(188,50)},hint:B('সবচেয়ে উজ্জ্বল তারা ছোঁও','Tap the brightest star')}],
+ onTap:r=>{const k=nearestStar(r,keys,4);if(!k)return;if(k==='sirius'){blip(880,.3);showCon={orion:'hi',cma:'hi'};want([LB.sirius]);updSky();setCap(B('ঠিক! এটাই লুব্ধক — সবচেয়ে উজ্জ্বল তারা।','Right! That is Sirius — the brightest star.'),true)}else{blip(300,.2,'triangle');setCap(B('এটা উজ্জ্বল, কিন্তু আরও উজ্জ্বল একটা আছে… কালপুরুষের নিচে বাঁয়ে খোঁজো!','That one is bright, but there is a brighter one… look down-left of Orion!'),true)}},
+ ayah:{ref:[[53,49]],sn:B('সূরা আন-নাজম','Surah An-Najm'),ar:'وَأَنَّهُۥ هُوَ رَبُّ ٱلشِّعۡرَىٰ',bn:'তিনি শিরা নক্ষত্রের মালিক।',en:'And that it is He who is the Lord of Sirius.',think:B('সবচেয়ে উজ্জ্বল তারাও আল্লাহর সৃষ্টি। তাই আমরা তারাকে নয়, আল্লাহকেই ইবাদত করি।','Even the brightest star is made by Allah. So we worship Allah — never the stars.')},
+ quiz:[{q:B('রাতের আকাশের সবচেয়ে উজ্জ্বল তারা কোনটি?','Which is the brightest star in the night sky?'),o:[[LIC.sirius,B('লুব্ধক','Sirius'),1],[LIC.pole,B('ধ্রুবতারা','Pole Star')]]},
+       {q:B('কুরআনের কোন সূরায় লুব্ধকের নাম আছে?','Which surah names Sirius?'),o:[[IC.star,B('সূরা আন-নাজম','Surah An-Najm'),1],[IC.moon,B('সূরা আল-ফাতিহা','Surah Al-Fatiha')]]}]};
+
+const ARN=[{k:'aldeb',ar:'الدبران',m:B('"অনুসরণকারী" — কৃত্তিকার পেছনে পেছনে চলে','"the follower" — it follows the Pleiades')},{k:'betel',ar:'يد الجوزاء',m:B('"আল-জাওযার হাত"','"the hand of al-Jawza"')},{k:'rigel',ar:'الرجل',m:B('"পা"','"the foot"')},{k:'alnilam',ar:'النظام',m:B('"মুক্তার মালা"','"the string of pearls"')},{k:'deneb',ar:'ذنب',m:B('"লেজ"','"the tail"')}];
+const L4={id:'names',g:G,icon:LIC.names,t:B('তারার আরবি নাম','Star Names from Arabic'),env:ENV,
+ home:()=>look(95,45),enter:()=>{LST=2.0;spinRate=0;monthV=1;showCon={tau:'hi',orion:true};pointer.visible=false;want([]);updSky();syncCompass();setInset(false)},leave:()=>setInset(false),
+ steps:[
+  {t:B('প্রায় ১০০০ বছর আগে মুসলিম জ্যোতির্বিজ্ঞানী আব্দুর রহমান আস-সুফি তারার বিখ্যাত বই লিখেছিলেন।','About 1,000 years ago, the Muslim astronomer Abd al-Rahman al-Sufi wrote a famous book about the stars.'),go:()=>{LST=2.0;showCon={tau:'hi',orion:true};want([]);updSky();look(95,45)}},
+  {t:B('তাই আজও অনেক তারার নাম আরবি! যেমন আলদেবারান — মানে "অনুসরণকারী"।','That is why many star names are still Arabic today! Like Aldebaran — it means "the follower".'),go:()=>{want([LB.aldeb]);updSky();look(95,52)}},
+  {t:B('আলদেবারানের সামনে ছোট্ট তারার ঝাঁক — কৃত্তিকা, আরবিতে আস-সুরাইয়া। গুনে দেখো, কয়টা দেখা যায়?','In front of Aldebaran is a little cluster — the Pleiades, al-Thurayya in Arabic. Count them — how many can you see?'),go:()=>{want([LB.alcyone]);updSky();look(86,60)}},
+  {t:B('রিগেল মানে "পা", দেনেব মানে "লেজ"। ছবির কোন অংশে তারাটা আছে, নামেই বলে দেয়!','Rigel means "foot" and Deneb means "tail". The name tells you which part of the picture the star is in!'),go:()=>{want([LB.rigel,LB.betel]);showCon={orion:'hi'};updSky();look(100,32)}},
+  {t:B('এবার পুরো আকাশ ঘুরে দেখো! মাস বদলাও — প্রতি মাসে রাত ৯টার আকাশ আলাদা। তারায় ছুঁলে নাম শুনবে।','Now explore the whole sky! Change the month — the 9 pm sky is different each month. Tap a star to hear its name.'),go:()=>{showCon=Object.fromEntries(CON.map(c=>[c.k,true]));want(CON.map(c=>c.L));setInset(true);updSky();look(120,40)},hint:B('মাস বদলাও • তারা ছোঁও','Change the month • tap a star')}],
+ onTap:r=>{const k=nearestStar(r,keys,3.5);if(!k)return;const c=CON.find(c=>c.s.includes(k));const a=ARN.find(a=>a.k===k);blip(700);if(c){showCon[c.k]='hi';updSky()}
+  if(a)setCap({bn:NAMES[k].bn+' ('+a.ar+') — '+a.m.bn,en:NAMES[k].en+' ('+a.ar+') — '+a.m.en},true);else if(c)setCap({bn:c.n.bn+' — '+c.f.bn,en:c.n.en+' — '+c.f.en},true);else if(PLE.includes(k))setCap(B('কৃত্তিকা (আস-সুরাইয়া) — ছোট্ট তারার ঝাঁক।','The Pleiades (al-Thurayya) — a little cluster of stars.'),true);else if(NAMES[k])setCap(NAMES[k],true)},
+ ayah:{ref:[[6,97]],sn:B('সূরা আল-আনআম','Surah Al-An\'am'),ar:'وَهُوَ ٱلَّذِي جَعَلَ لَكُمُ ٱلنُّجُومَ لِتَهۡتَدُواْ بِهَا فِي ظُلُمَٰتِ ٱلۡبَرِّ وَٱلۡبَحۡرِۗ قَدۡ فَصَّلۡنَا ٱلۡأٓيَٰتِ لِقَوۡمٖ يَعۡلَمُونَ',bn:'তিনিই তোমাদের জন্য নক্ষত্রপুঞ্জ সৃজন করেছেন যাতে তোমরা স্থল ও জলের অন্ধকারে পথ প্রাপ্ত হও। নিশ্চয় যারা জ্ঞানী তাদের জন্যে আমি নির্দেশনাবলী বিস্তারিত বর্ণনা করে দিয়েছি।',en:'And it is He who placed for you the stars that you may be guided by them through the darknesses of the land and sea. We have detailed the signs for a people who know.',think:B('মুসলিম বিজ্ঞানীরা তারা নিয়ে পড়াশোনা করেছেন, কারণ কুরআন আমাদের আল্লাহর নিদর্শন নিয়ে ভাবতে বলে।','Muslim scientists studied the stars because the Quran asks us to think about Allah\'s signs.')},
+ quiz:[{q:B('আলদেবারান নামটা কোন ভাষার?','Which language does the name Aldebaran come from?'),o:[[svg('<rect width="80" height="80" rx="18" fill="#25c4a0"/><text x="40" y="52" text-anchor="middle" font-size="34" font-family="Amiri,serif" fill="#fff">عربي</text>'),B('আরবি','Arabic'),1],[svg('<rect width="80" height="80" rx="18" fill="#54b8ff"/><text x="40" y="52" text-anchor="middle" font-size="30" font-weight="800" fill="#fff">ABC</text>'),B('ইংরেজি','English')]]},
+       {q:B('"দেনেব" মানে কী?','What does "Deneb" mean?'),o:[[svg('<rect width="80" height="80" rx="18" fill="#26206b"/><path d="M16 50c10-20 30-20 40-10 6 6 12 4 16-2-2 14-14 20-26 16-10-4-18-6-30-4z" fill="#ffc531" stroke="#1d1a4a" stroke-width="3"/>'),B('লেজ','Tail'),1],[svg('<rect width="80" height="80" rx="18" fill="#26206b"/><path d="M28 16h24v28l6 20H22l6-20z" fill="#f2c29b" stroke="#1d1a4a" stroke-width="3"/>'),B('হাত','Hand')]]}]};
+function setInset(on){L4.inset=on?{h:B('কোন মাস?','Which month?'),draw:inset}:null;L4.slider=on?{l:IC.night,r:IC.star,bg:'linear-gradient(90deg,#141055,#3a6fd6 50%,#141055)',input:v=>{monthV=1+v*12;LST=lstOfMonth(monthV);updSky()},value:()=>(monthV-1)/12}:null;$('inset').style.display=on?'block':'none';if(on)$('insetH').textContent=T(L4.inset.h);setSlider(L4.slider)}
+const APPX={lessons:[L1,L2,L3,L4],onLang:()=>syncCompass()};
+updSky();boot(APPX);syncCompass();
+
+}
+</script>
+</body>
+</html>
