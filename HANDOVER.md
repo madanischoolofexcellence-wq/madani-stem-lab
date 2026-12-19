@@ -1,6 +1,6 @@
 # Handover — Madani STEM Lab
 
-Last updated: 19 December 2026.
+Last updated: 19 December 2026. Live at https://stem.madanischool.com (Docker Manager project `madani-stem`, deployed 19 Dec 2026).
 
 ## Hosting (school VPS, Hostinger KVM 2, IP 189.72.147.141)
 - Runs as the **Docker Manager project `madani-stem`** from `deploy/vps/docker-compose.yml`:
