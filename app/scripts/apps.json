@@ -61,5 +61,12 @@
   "loading": "আলো জ্বালানো হচ্ছে… Switching on the light…",
   "search": "Interactive 3D light and sound lessons for young children: shadows through the day and salah times, a mirror puzzle on reflection, how we see and Ibn al-Haytham's camera obscura, sound waves from vibrations, and echoes — in Bangla and English.",
   "svg": "<svg viewBox=\"0 0 40 40\" aria-hidden=\"true\" width=\"34\" height=\"34\"><circle cx=\"15\" cy=\"15\" r=\"6\" fill=\"#ffc531\"/><path d=\"M24 28q3-6 6 0t6 0\" stroke=\"#7fd0ff\" stroke-width=\"3\" fill=\"none\"/></svg>"
+ },
+ "scientists": {
+  "title": "Madani Muslim Scientists",
+  "brand": "Muslim Scientists",
+  "loading": "বই খোলা হচ্ছে… Opening the books…",
+  "search": "Interactive 3D lessons about great Muslim scientists for young children: al-Khwarizmi and the balance (algebra), al-Biruni measuring the Earth, Mariam al-Ijliya's astrolabe, al-Jazari's elephant water clock, and Fatima al-Fihri, Ibn Sina and a timeline of discovery — in Bangla and English.",
+  "svg": "<svg viewBox=\"0 0 40 40\" aria-hidden=\"true\" width=\"34\" height=\"34\"><path d=\"M6 12h13v20H6zM21 12h13v20H21z\" fill=\"#fff3c4\"/><path d=\"M20 10v24\" stroke=\"#ffc531\" stroke-width=\"3\"/></svg>"
  }
 }

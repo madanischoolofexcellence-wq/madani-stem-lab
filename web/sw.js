@@ -1,7 +1,7 @@
 /* Madani STEM Lab — offline support.
    Every page, 3D engine, font and picture is saved on the device the first time the app opens,
    so lessons keep working without internet. Films play online only (they are large). */
-const VERSION = 'stem-1d4b3db750';
+const VERSION = 'stem-8c517a238c';
 const FILES = [
 "./",
 "apps/body.html",
@@ -13,6 +13,7 @@ const FILES = [
 "apps/life.html",
 "apps/light.html",
 "apps/makers.html",
+"apps/scientists.html",
 "apps/sky.html",
 "apps/stars.html",
 "apps/water.html",
@@ -28,6 +29,7 @@ const FILES = [
 "assets/life-INmz38vw.js",
 "assets/light-CcVwrRWy.js",
 "assets/modulepreload-polyfill-B5Qt9EMX.js",
+"assets/scientists-u7h8AZTe.js",
 "assets/shared-DkC3n8uY.js",
 "assets/sky-izt6-Lvk.js",
 "assets/stars-HzNrGKHD.js",
