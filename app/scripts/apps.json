@@ -68,5 +68,12 @@
   "loading": "বই খোলা হচ্ছে… Opening the books…",
   "search": "Interactive 3D lessons about great Muslim scientists for young children: al-Khwarizmi and the balance (algebra), al-Biruni measuring the Earth, Mariam al-Ijliya's astrolabe, al-Jazari's elephant water clock, and Fatima al-Fihri, Ibn Sina and a timeline of discovery — in Bangla and English.",
   "svg": "<svg viewBox=\"0 0 40 40\" aria-hidden=\"true\" width=\"34\" height=\"34\"><path d=\"M6 12h13v20H6zM21 12h13v20H21z\" fill=\"#fff3c4\"/><path d=\"M20 10v24\" stroke=\"#ffc531\" stroke-width=\"3\"/></svg>"
+ },
+ "daily": {
+  "title": "Madani Physics in Daily Life",
+  "brand": "Physics in Daily Life",
+  "loading": "চারপাশের বিজ্ঞান খুঁজছি… Finding the science around us…",
+  "search": "Interactive 3D lessons on everyday physics for young children: how a tube-well lifts water, electricity and circuits at home with safety, why boats float, levers everywhere, and the gears and brakes of bicycles and rickshaws — in Bangla and English.",
+  "svg": "<svg viewBox=\"0 0 40 40\" aria-hidden=\"true\" width=\"34\" height=\"34\"><circle cx=\"11\" cy=\"27\" r=\"7\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3\"/><circle cx=\"29\" cy=\"27\" r=\"7\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3\"/><circle cx=\"20\" cy=\"10\" r=\"5\" fill=\"#ffc531\"/></svg>"
  }
 }
