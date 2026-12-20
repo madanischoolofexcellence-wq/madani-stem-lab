@@ -40,5 +40,12 @@
   "loading": "ল্যাব সাজানো হচ্ছে… Setting up the lab…",
   "search": "Interactive 3D physics playground for young children: push and pull a cart, drop a ball and a feather on Earth and on the Moon, slide a sled down ramps of ice, wood, grass and sand, balance animals on a seesaw, and test what floats or sinks. Each lesson ends with a Quran verse card and a picture quiz, in Bangla and English.",
   "svg": "<svg viewBox=\"0 0 40 40\" aria-hidden=\"true\" width=\"34\" height=\"34\"><path d=\"M6 30h28\" stroke=\"#fff8e8\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M20 30l-4-6h8z\" fill=\"#ffc531\"/><path d=\"M6 20l28 6\" stroke=\"#ff6b5b\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"9\" cy=\"15\" r=\"4\" fill=\"#54b8ff\"/><rect x=\"26\" y=\"16\" width=\"7\" height=\"7\" rx=\"1.5\" fill=\"#25c4a0\"/></svg>"
+ },
+ "body": {
+  "title": "Madani My Body",
+  "brand": "My Body",
+  "loading": "শরীর সাজানো হচ্ছে… Getting ready…",
+  "search": "Interactive 3D lessons about the human body for young children: body parts and the skeleton, the five senses, the heart and lungs, keeping teeth and hands clean with brushing, miswak and soap, and building a healthy halal plate — in Bangla and English.",
+  "svg": "<svg viewBox=\"0 0 40 40\" aria-hidden=\"true\" width=\"34\" height=\"34\"><circle cx=\"20\" cy=\"9\" r=\"5\" fill=\"#ffc531\"/><path d=\"M20 15v11M12 19h16M20 26l-6 9M20 26l6 9\" stroke=\"#fff8e8\" stroke-width=\"3.5\" stroke-linecap=\"round\"/></svg>"
  }
 }

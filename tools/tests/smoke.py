@@ -1,6 +1,6 @@
 import asyncio,subprocess
 from playwright.async_api import async_playwright
-APPS=['geo','cosmos','stars','force','code','life']
+APPS=['geo','cosmos','stars','force','code','life','body']
 async def main():
   srv=subprocess.Popen(['python3','-m','http.server','8767'],cwd=__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'..','..','web'),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);await asyncio.sleep(1)
   async with async_playwright() as p:
