@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Madani Water & Weather</title>
+<meta name="claude:search" content="Interactive 3D weather lessons for young children: the water cycle, clouds, lightning and thunder (count the seconds), why rainbows happen, wind and cyclone safety in Bangladesh, and saving and cleaning water — in Bangla and English.">
+<link rel="stylesheet" href="../fonts/fonts.css"><link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><meta name="theme-color" content="#2b2a8c">
+<style>
+:root{color-scheme:dark;--night:#0d0b2e;--ink:#1d1a4a;--cream:#fff8e8;--sun:#ffc531;--coral:#ff6b5b;--teal:#25c4a0;--sky:#54b8ff;--lilac:#9c8cff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var(--cream);font:17px/1.4 "Baloo Da 2",system-ui,sans-serif}
+button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+  <script type="module" crossorigin src="../assets/water-XLpSNSb0.js"></script>
+  <link rel="modulepreload" crossorigin href="../assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="modulepreload" crossorigin href="../assets/three-reJGvvGX.js">
+  <link rel="modulepreload" crossorigin href="../assets/shared-DkC3n8uY.js">
+  <link rel="modulepreload" crossorigin href="../assets/engine-D6kStgFw.js">
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<style>
+#top{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:10px 14px;pointer-events:none;z-index:5}
+#top>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:19px;color:var(--sun);background:#1d1a4ad9;padding:4px 14px 2px 6px;border-radius:999px}
+.brand svg{width:34px;height:34px}
+#lt{margin:0 auto;background:var(--cream);color:var(--ink);font-weight:800;font-size:20px;padding:6px 18px 4px;border-radius:999px;box-shadow:0 4px 0 #0005;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+.pill{background:#1d1a4acc;border:2px solid #ffffff44;border-radius:999px;padding:6px 12px 4px;font-weight:700;min-height:44px;display:flex;align-items:center;gap:6px}
+.pill[aria-pressed=true]{background:var(--sun);color:var(--ink);border-color:var(--sun)}
+#stars{display:flex;gap:2px;color:var(--sun);font-weight:800}
+@media(max-width:700px){.brand span{display:none}#lt{font-size:16px;max-width:40vw}.pill{padding:4px 9px;font-size:15px}}
+</style>
+<header id="top">
+  <a class="brand" href="../" aria-label="Home" style="text-decoration:none"><svg viewBox="0 0 40 40" aria-hidden="true" width="34" height="34"><path d="M10 24a7 7 0 0 1 4-12 9 9 0 0 1 16 3 5 5 0 0 1-1 9z" fill="#fff8e8"/><path d="M14 28l-2 4M21 28l-2 4M28 28l-2 4" stroke="#7fd0ff" stroke-width="2.5" stroke-linecap="round"/></svg><span>Water & Weather</span></a>
+  <div id="lt"></div>
+  <div id="stars" aria-label="stars earned"></div>
+  <button class="pill" id="langBtn" aria-label="Change language">EN</button>
+  <button class="pill" id="voiceBtn" aria-pressed="true" aria-label="Voice on or off"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8c2 2 2 6 0 8M18.5 5.5c3.5 3.5 3.5 9.5 0 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+</header>
+
+<style>
+#rail{position:fixed;left:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;z-index:5}
+.lsn{width:54px;height:54px;border-radius:18px;background:#1d1a4ab3;border:3px solid #ffffff30;display:grid;place-items:center;position:relative;transition:transform .2s}
+.lsn svg{width:38px;height:38px}
+.lsn[aria-current=true]{background:var(--cream);border-color:var(--sun);transform:scale(1.1);box-shadow:0 5px 0 #0006}
+.lsn b{position:absolute;right:-4px;top:-6px;color:var(--sun);font-size:18px;text-shadow:0 1px 0 #000}
+.lsn .tip{position:absolute;left:64px;white-space:nowrap;background:var(--cream);color:var(--ink);font-weight:700;padding:3px 10px 1px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s}
+.lsn:hover .tip{opacity:1}
+@media(max-width:700px){#rail{top:62px;transform:none;flex-direction:row;left:50%;translate:-50% 0;gap:8px}.lsn{width:50px;height:50px;border-radius:16px}.lsn svg{width:34px;height:34px}.lsn .tip{display:none}}
+</style>
+<nav id="rail" aria-label="Lessons"></nav>
+
+<style>
+#tools{position:fixed;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:5}
+.tb{width:46px;height:46px;border-radius:16px;background:#1d1a4ab3;border:2px solid #ffffff30;display:grid;place-items:center}
+.tb svg{width:22px;height:22px}
+.tb[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+@media(max-width:700px){#tools{top:auto;bottom:calc(var(--capH,80px) + 130px);transform:none}.tb{width:46px;height:46px}}
+</style>
+<div id="tools">
+  <button class="tb" id="playBtn" aria-pressed="true" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path id="pp" d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg></button>
+  <button class="tb" id="labelBtn" aria-pressed="true" aria-label="Show names"><svg viewBox="0 0 24 24"><path d="M3 12l8-8h9v9l-8 8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="16" cy="8" r="1.8" fill="currentColor"/></svg></button>
+  <button class="tb" id="homeBtn" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="tb" id="zinBtn" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button><button class="tb" id="zoutBtn" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button>
+</div>
+
+<style>
+#labels{position:fixed;inset:0;pointer-events:none;z-index:3}
+.lab{position:absolute;transform:translate(-50%,-100%);background:#fff8e8ee;color:var(--ink);font-weight:800;font-size:15px;padding:2px 10px 0;border-radius:10px;white-space:nowrap;box-shadow:0 3px 0 #0004}
+.lab.big{font-size:18px;background:var(--sun)}
+.lab.n{background:var(--sun);border-radius:50%;width:30px;height:30px;padding:0;display:grid;place-items:center}
+</style>
+<div id="labels" aria-hidden="true"></div>
+
+<style>
+#inset{position:fixed;right:76px;top:70px;width:200px;background:var(--cream);color:var(--ink);border-radius:22px;padding:10px;box-shadow:0 6px 0 #0005;z-index:4;display:none;text-align:center}
+#inset canvas{width:100%;height:auto;border-radius:14px;display:block}
+#inset h3{margin:0 0 6px;font-size:16px}
+#inset .big{font-size:22px;font-weight:800;margin-top:6px;line-height:1.1}
+#inset .sm{font-size:14px;opacity:.8}
+@media(max-width:700px){#inset{right:8px;top:122px;width:160px;padding:7px}#inset .big{font-size:17px}#inset h3{font-size:13px}}
+</style>
+<aside id="inset" aria-live="polite"><h3 id="insetH"></h3><canvas id="insetC" width="440" height="280"></canvas><div class="big" id="insetBig"></div><div class="sm" id="insetSm"></div></aside>
+
+<style>
+#slider{position:fixed;left:50%;bottom:calc(var(--capH,80px) + 18px);transform:translateX(-50%);width:min(560px,86vw);background:#1d1a4ab3;border:2px solid #ffffff33;border-radius:999px;padding:8px 18px;display:none;align-items:center;gap:12px;z-index:4}
+#slider svg{width:30px;height:30px;flex:none}
+#rng{flex:1;-webkit-appearance:none;appearance:none;height:14px;border-radius:9px;background:linear-gradient(90deg,#1b2a6b,#ff9a5c 22%,#ffd84d 50%,#ff9a5c 76%,#1b2a6b)}
+#rng::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;border-radius:50%;background:var(--sun);border:4px solid var(--cream);box-shadow:0 3px 0 #0006}
+#rng::-moz-range-thumb{width:32px;height:32px;border-radius:50%;background:var(--sun);border:4px solid var(--cream)}
+
+</style>
+<div id="slider"><svg id="sL" viewBox="0 0 24 24"></svg><input type="range" id="rng" min="0" max="1000" value="500" aria-label="Slider"><svg id="sR" viewBox="0 0 24 24"></svg></div>
+
+<style>
+#tray{position:fixed;left:50%;bottom:calc(var(--capH,80px) + 16px);transform:translateX(-50%);display:none;flex-wrap:wrap;justify-content:center;gap:8px;z-index:5;width:min(760px,96vw)}
+.chip{display:flex;align-items:center;gap:6px;background:#fff8e8;color:var(--ink);font-weight:800;font-size:17px;border-radius:999px;padding:4px 14px 2px 6px;min-height:50px;box-shadow:0 4px 0 #0006;border:3px solid transparent}
+.chip svg{width:38px;height:38px;flex:none}
+.chip[aria-pressed=true]{border-color:var(--coral);background:#ffe2dc}
+.chip:active{transform:translateY(2px)}
+@media(max-width:700px){#tray{gap:6px}.chip{font-size:14px;min-height:42px;padding:2px 10px 0 4px}.chip svg{width:30px;height:30px}}
+</style>
+<div id="tray" role="toolbar"></div>
+<style>
+#cap{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);width:min(700px,calc(100vw - 20px));background:#fff8e8f2;color:var(--ink);border-radius:22px;padding:8px 8px 8px 64px;box-shadow:0 5px 0 #00000055;z-index:6;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;grid-template-rows:auto auto;column-gap:6px;row-gap:2px;align-items:center;transition:width .25s}
+#bindu{position:absolute;left:8px;bottom:6px;width:50px;height:62px;animation:bob 2.6s ease-in-out infinite;cursor:pointer}
+@keyframes bob{50%{transform:translateY(-4px)}}
+#capT{grid-column:1;grid-row:1;font-size:17px;font-weight:700;line-height:1.3}
+#capRow{display:contents}
+#dots{grid-column:1;grid-row:2;display:flex;gap:5px;flex-wrap:wrap}
+#dots i{width:9px;height:9px;border-radius:50%;background:#1d1a4a26}
+#dots i.on{background:var(--coral)}
+#dots i.done{background:var(--teal)}
+#sayBtn{grid-column:2;grid-row:1/3}#backBtn{grid-column:3;grid-row:1/3}#nextBtn{grid-column:4;grid-row:1/3}#capMin{grid-column:5;grid-row:1/3}
+.cb{min-height:42px;padding:4px 16px 2px;border-radius:999px;font-weight:800;font-size:17px;background:#1d1a4a14;color:var(--ink);white-space:nowrap}
+.cb.go{background:var(--coral);color:#fff;box-shadow:0 3px 0 #b8402f}
+.cb.go:active{transform:translateY(3px);box-shadow:0 1px 0 #b8402f}
+.cb.ic{padding:4px 9px;display:grid;place-items:center}
+.cb.ic svg{width:22px;height:22px}
+#capMin svg{transition:transform .25s}
+#cap.min{width:auto;grid-template-columns:auto auto;padding:6px 6px 6px 62px}
+#cap.min #capT,#cap.min #dots,#cap.min #sayBtn,#cap.min #backBtn{display:none}
+#cap.min #nextBtn{grid-column:1}#cap.min #capMin{grid-column:2}#cap.min #capMin svg{transform:rotate(180deg)}
+@media(max-width:600px){#cap{grid-template-columns:minmax(0,1fr) auto auto auto auto;padding:7px 7px 7px 54px;border-radius:18px}#capT{grid-column:1/-1;grid-row:1;font-size:15px}#dots{grid-row:2}#sayBtn,#backBtn,#nextBtn,#capMin{grid-row:2}#bindu{width:42px;height:52px;left:6px}.cb{min-height:38px;font-size:15px;padding:3px 12px 1px}#cap.min #nextBtn,#cap.min #capMin{grid-row:1}}
+@media(max-height:620px){#capT{font-size:15px}}
+</style>
+<section id="cap" aria-live="polite">
+  <svg id="bindu" viewBox="0 0 80 100" aria-hidden="true"><defs><radialGradient id="bg1" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#a6ddff"/><stop offset="1" stop-color="#2a8ef0"/></radialGradient></defs><path d="M40 4C52 26 72 44 72 64a32 32 0 0 1-64 0C8 44 28 26 40 4z" fill="url(#bg1)" stroke="#1d1a4a" stroke-width="3.5"/><ellipse cx="29" cy="62" rx="5" ry="7" fill="#1d1a4a"/><ellipse cx="51" cy="62" rx="5" ry="7" fill="#1d1a4a"/><circle cx="31" cy="59" r="2" fill="#fff"/><circle cx="53" cy="59" r="2" fill="#fff"/><path d="M32 76q8 7 16 0" fill="none" stroke="#1d1a4a" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="22" cy="73" rx="5" ry="3" fill="#ff8fa3" opacity=".7"/><ellipse cx="58" cy="73" rx="5" ry="3" fill="#ff8fa3" opacity=".7"/><path d="M27 30q-6 8-7 16" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/></svg>
+  <div id="capT"></div>
+  <div id="capRow">
+    <div id="dots"></div>
+    <button class="cb ic" id="sayBtn" aria-label="Listen again"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8c2 2 2 6 0 8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+    <button class="cb" id="backBtn">‹</button>
+    <button class="cb go" id="nextBtn">পরের ›</button>
+    <button class="cb ic" id="capMin" aria-label="Hide or show the text"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+</section>
+
+<style>
+#ov{position:fixed;inset:0;background:#0d0b2ecc;display:none;place-items:center;z-index:9;padding:16px;overflow:auto}
+#card{background:var(--cream);color:var(--ink);border-radius:32px;width:min(720px,100%);padding:26px 26px 22px;box-shadow:0 10px 0 #0007;text-align:center;position:relative}
+#card h2{margin:0 0 4px;font-size:28px;line-height:1.15}
+#card .ref{font-weight:700;color:#7a5a00;background:#ffe9a8;display:inline-block;border-radius:999px;padding:2px 14px 0;font-size:15px}
+#card .ar{font-family:Amiri,serif;font-size:34px;line-height:1.9;direction:rtl;margin:14px 0 6px;color:#123a2a}
+#card .tr{font-size:19px;margin:6px 0}
+#card .tr.en{font-size:17px;opacity:.85}
+#card .src{font-size:13px;opacity:.6;margin-top:8px}
+#card .think{background:#e7f8f2;border-radius:18px;padding:10px 14px 8px;margin-top:12px;font-weight:700;font-size:18px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:18px 0 6px}
+.opt{background:#fff;border:4px solid #1d1a4a22;border-radius:24px;padding:12px 8px 8px;font-weight:800;font-size:20px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:4px;min-height:150px;transition:transform .15s}
+.opt svg{width:84px;height:84px}
+.opt:hover{transform:translateY(-3px)}
+.opt.ok{border-color:var(--teal);background:#e3fbf3}
+.opt.no{border-color:var(--coral);background:#fff0ee;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#cardBtns{display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.bigstar{font-size:64px;color:var(--sun);line-height:1;letter-spacing:6px;text-shadow:0 4px 0 #c79300}
+@media(max-width:600px){#card{padding:20px 14px 16px}#card h2{font-size:22px}#card .ar{font-size:26px}.opt{min-height:120px;font-size:17px}.opt svg{width:64px;height:64px}}
+</style>
+<div id="ov" role="dialog" aria-modal="true"><div id="card"></div></div>
+
+<style>
+#load{position:fixed;inset:0;display:grid;place-items:center;background:var(--night);z-index:20;text-align:center;font-weight:800;font-size:22px;color:var(--sun)}
+#load .ring{width:70px;height:70px;border-radius:50%;border:8px solid #ffffff22;border-top-color:var(--sun);margin:0 auto 14px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#hint{position:fixed;left:50%;bottom:calc(var(--capH,80px) + 76px);transform:translateX(-50%);background:#0d0b2ecc;border:2px solid #ffffff33;padding:6px 16px 3px;border-radius:999px;font-weight:700;z-index:4;white-space:nowrap;transition:opacity .4s;opacity:0;pointer-events:none}
+@media(max-width:700px){#hint{font-size:14px}}
+</style>
+<div id="hint"></div>
+<div id="load"><div><div class="ring"></div><div id="loadT">মেঘ জমছে… Gathering the clouds…</div></div></div>
+
+<script>addEventListener("DOMContentLoaded",()=>{const capEl=document.getElementById('cap');new ResizeObserver(()=>document.documentElement.style.setProperty('--capH',capEl.offsetHeight+'px')).observe(capEl);document.getElementById('capMin').onclick=()=>{capEl.classList.toggle('min')};document.getElementById('bindu').onclick=()=>{if(capEl.classList.contains('min'))capEl.classList.remove('min')};})</script>
+<script>window.APPKEY="water";</script>
+<style id="mobilecss">/* ---- phone layout (shared) ---- */
+@media (max-width:700px){
+ #top{padding:8px 8px;gap:6px}
+ .brand{padding:3px 6px 1px 4px}.brand svg{width:28px;height:28px}
+ #lt{font-size:14.5px;line-height:1.15;white-space:normal;overflow:visible;text-overflow:clip;max-width:none;flex:1;min-width:0;text-align:center;padding:5px 10px 3px;border-radius:16px}
+ .pill{min-height:38px;padding:3px 9px;font-size:14px}
+ #rail{top:58px;left:6px;right:6px;translate:none;justify-content:flex-start;overflow-x:auto;overflow-y:visible;scrollbar-width:none;gap:6px;padding:2px 2px 6px;scroll-snap-type:x proximity}
+ #rail::-webkit-scrollbar{display:none}
+ .lsn{width:44px;height:44px;min-width:44px;border-radius:14px;scroll-snap-align:center}.lsn svg{width:30px;height:30px}
+ #tools{right:6px;gap:6px;bottom:calc(var(--capH,80px) + 84px)}
+ .tb{width:40px;height:40px;border-radius:13px}.tb svg{width:19px;height:19px}
+ #inset{left:6px;right:auto;top:112px;width:min(46vw,190px);padding:6px;border-radius:16px}
+ #inset h3{font-size:12.5px;margin-bottom:3px}#inset .big{font-size:15px}#inset .sm{font-size:12px}
+ #inset.mini canvas{display:none}
+ #slider{width:calc(100vw - 70px);left:8px;transform:none;padding:5px 12px;bottom:calc(var(--capH,80px) + 14px)}
+ #slider svg{width:24px;height:24px}
+ #tray{bottom:calc(var(--capH,80px) + 12px);flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;width:auto;left:6px;right:54px;transform:none;scrollbar-width:none;padding-bottom:4px}
+ #tray::-webkit-scrollbar{display:none}
+ .chip{flex:none}
+ .lab{font-size:12.5px;padding:1px 7px 0}.lab.big{font-size:14px}
+ #ss{top:auto!important;bottom:calc(var(--capH,80px) + 12px);left:6px!important;right:54px;transform:none!important;flex-wrap:nowrap!important;overflow-x:auto;justify-content:flex-start!important;scrollbar-width:none;max-width:none!important}
+ #ss::-webkit-scrollbar{display:none}#ss .g{flex:none}
+}
+@media (max-width:700px) and (max-height:700px){#rail{top:52px}.lsn{width:40px;height:40px;min-width:40px}}
+</style>
+</body>
+</html>
