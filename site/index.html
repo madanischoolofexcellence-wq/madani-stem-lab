@@ -159,7 +159,7 @@ function render(){document.documentElement.lang=lang;document.querySelectorAll('
 document.getElementById('cls').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cls=+b.dataset.i;try{localStorage.setItem('mse-class',cls)}catch(x){}render()});
 document.getElementById('lang').onclick=()=>{lang=lang==='bn'?'en':'bn';try{localStorage.setItem('mse-sky-lang',lang)}catch(e){}render()};
 addEventListener('pageshow',render);render();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!sessionStorage.getItem('mse-upd')){sessionStorage.setItem('mse-upd','1');location.reload()}})}
 }
 </script>
 </body>
