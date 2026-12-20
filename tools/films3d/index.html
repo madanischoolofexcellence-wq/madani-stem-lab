@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/app/node_modules/three/build/three.module.js","three/addons/":"/app/node_modules/three/examples/jsm/"}}</script></head>
+<body><script type="module">
+import {loadFonts,makeFilm} from './core.js';
+const key=new URLSearchParams(location.search).get('film');
+await loadFonts();
+const mod=await import(`./films/${key}.js`);
+const def=await mod.default();const F=makeFilm(def);
+window.FILM={frame:i=>F.frame(i),frames:F.frames,total:F.total,cues:F.cues,sfx:def.sfx||[]};
+window.READY=true;
+</script></body></html>
