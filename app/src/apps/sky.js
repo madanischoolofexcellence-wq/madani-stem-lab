@@ -1,3 +1,4 @@
+import {recite,stopRecite,QARI} from '../engine/recite';
 import earthUrl from '../assets/earth.webp';
 import {initInfo,showInfo,hideInfo} from '../engine/info';
 import '../engine/info-data';
@@ -281,7 +282,7 @@ const LESSONS=[
 {id:'solar',g:L1,icon:LIC.sun,t:{bn:'আমাদের সৌরজগৎ',en:'Our Sun and Planets'},
  home:()=>{L1home()},
  steps:[
-  {t:{bn:'আসসালামু আলাইকুম! আমি বিন্দু। চলো আকাশে ঘুরে আসি! মাঝখানের এই উজ্জ্বল গোলটা হলো সূর্য।',en:'Assalamu alaikum! I am Bindu. Let\'s fly into space! The bright ball in the middle is the Sun.'},go:()=>{flyTo(new THREE.Vector3(0,8,16),new THREE.Vector3(0,0,0))}},
+  {t:{bn:'আসসালামু আলাইকুম! আমরা Little Madanians! চলো আকাশে ঘুরে আসি! মাঝখানের এই উজ্জ্বল গোলটা হলো সূর্য।',en:'Assalamu alaikum! We are the Little Madanians! Let\'s fly into space! The bright ball in the middle is the Sun.'},go:()=>{flyTo(new THREE.Vector3(0,8,16),new THREE.Vector3(0,0,0))}},
   {t:{bn:'সূর্য একটি তারা। সূর্য আমাদের আলো আর উষ্ণতা দেয়।',en:'The Sun is a star. It gives us light and warmth.'},go:()=>{flyTo(new THREE.Vector3(3,4,10),new THREE.Vector3(0,0,0))}},
   {t:{bn:'সূর্যের চারপাশে ৮টি গ্রহ ঘোরে। প্রত্যেকে নিজের পথে চলে — কেউ কারো সাথে ধাক্কা খায় না।',en:'8 planets go around the Sun. Each one moves on its own path — they never bump into each other.'},go:()=>{L1home()}},
   {t:{bn:'দেখো, সূর্য মাঝখানে স্থির, আর পৃথিবীসহ সব গ্রহ সূর্যের চারপাশে ঘুরছে। একে বলে সূর্যকেন্দ্রিক মডেল। রঙিন রেখাগুলো প্রত্যেক গ্রহের পথ।',en:'Look — the Sun stays in the middle and all the planets, Earth too, go around it. This is the Sun-centred (heliocentric) model. The coloured lines are each planet\'s path.'},go:()=>{ssSet({geo:false,tr:true,sp:2.5,view:'top'})},hint:{bn:'ওপরের বোতাম দিয়ে গতি, পথ আর দেখার দিক বদলাও',en:'Use the buttons on top to change speed, paths and view'}},
@@ -379,11 +380,13 @@ $('rng').addEventListener('input',e=>{const v=e.target.value/1000;if(LI===1){pla
 
 /* ayah + quiz cards */
 function openCard(html){$('card').innerHTML=html;$('ov').style.display='grid';$('card').querySelector('button')?.focus()}
-function closeCard(){$('ov').style.display='none'}
+function closeCard(){stopRecite();$('ov').style.display='none'}
 function showAyah(){const a=LESSONS[LI].ayah;blip(760,.25);
- openCard(`<h2>${lang==='bn'?'কুরআন থেকে':'From the Quran'}</h2><span class="ref">${T(a.sn)} ${bnNum(a.s)}:${bnNum(a.v)}</span><div class="ar">${a.ar}</div><div class="tr">${lang==='bn'?a.bn:a.en}</div>${lang==='bn'?`<div class="tr en">${a.en}</div>`:''}<div class="think">${T(a.think)}</div><div class="src">${lang==='bn'?'বাংলা অনুবাদ: মুহিউদ্দীন খান • English: Saheeh International':'Bangla: Muhiuddin Khan • English: Saheeh International'}</div><div id="cardBtns"><button class="cb" id="cBack">‹ ${lang==='bn'?'ফিরে যাই':'Back'}</button><button class="cb ic" id="cSay" aria-label="Listen"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/></svg></button><button class="cb go" id="cNext">${lang==='bn'?'খেলা শুরু ›':'Quiz time ›'}</button></div>`);
- say((lang==='bn'?a.bn:a.en)+' '+T(a.think));
- $('cBack').onclick=closeCard;$('cSay').onclick=()=>say(lang==='bn'?a.bn:a.en);$('cNext').onclick=()=>showQuiz(0,0)}
+ openCard(`<h2>${lang==='bn'?'কুরআন থেকে':'From the Quran'}</h2><span class="ref">${T(a.sn)} ${bnNum(a.s)}:${bnNum(a.v)}</span><div class="ar">${a.ar}</div><button class="qari" id="cQari"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><span id="cQariT"></span></button><div class="tr">${lang==='bn'?a.bn:a.en}</div>${lang==='bn'?`<div class="tr en">${a.en}</div>`:''}<div class="think">${T(a.think)}</div><div class="src">${lang==='bn'?'বাংলা অনুবাদ: মুহিউদ্দীন খান • English: Saheeh International':'Bangla: Muhiuddin Khan • English: Saheeh International'}</div><div id="cardBtns"><button class="cb" id="cBack">‹ ${lang==='bn'?'ফিরে যাই':'Back'}</button><button class="cb ic" id="cSay" aria-label="Listen"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/></svg></button><button class="cb go" id="cNext">${lang==='bn'?'খেলা শুরু ›':'Quiz time ›'}</button></div>`);
+ const qT=st=>{const e=$('cQariT');if(e)e.textContent=st==='on'?(lang==='bn'?'তিলাওয়াত চলছে — থামাও':'Reciting — tap to stop'):st==='err'?(lang==='bn'?'তিলাওয়াত শুনতে ইন্টারনেট লাগবে':'Recitation needs internet'):(lang==='bn'?'তিলাওয়াত শুনি — ':'Listen — ')+T(QARI)};
+ let qOn=false;const qPlay=()=>{if(qOn){stopRecite();qOn=false;qT();return}speechSynthesis.cancel();qOn=true;qT('on');recite([[a.s,a.v]],(p,err)=>{if(p)return;qOn=false;qT(err?'err':'');if(!err)say((lang==='bn'?a.bn:a.en)+' '+T(a.think))})};
+ qT();$('cQari').onclick=qPlay;if(voiceOn)qPlay();else say((lang==='bn'?a.bn:a.en)+' '+T(a.think));
+ $('cBack').onclick=closeCard;$('cSay').onclick=()=>{stopRecite();say(lang==='bn'?a.bn:a.en)};$('cNext').onclick=()=>{stopRecite();showQuiz(0,0)}}
 function showQuiz(qi,score){const L=LESSONS[LI],Q=L.quiz[qi];
  const opts=Q.o.map(([ic,lab,ok],j)=>{const isN=ic[0]==='n'&&ic.length<4&&typeof lab==='number';const svg=isN?IC.n(lab):IC[ic];const text=isN?'':T(lab);return`<button class="opt" data-ok="${ok?1:0}" data-j="${j}">${svg}<span>${text}</span></button>`}).join('');
  openCard(`<h2>${T(Q.q)}</h2><div class="sm" style="opacity:.6">${lang==='bn'?'প্রশ্ন':'Question'} ${bnNum(qi+1)}/${bnNum(L.quiz.length)}</div><div class="opts">${opts}</div>`);say(T(Q.q));
@@ -437,3 +440,4 @@ camera.position.set(0,60,90);controls.target.set(0,0,0);
 requestAnimationFrame(()=>{frame();setTimeout(()=>{$('load').style.display='none'},300)});
 window.__sky={ssSet,focusPlanet,PL,get cam(){return {d:camera.position.distanceTo(controls.target),min:controls.minDistance}},LESSONS,openLesson,goStep,showAyah,showQuiz,setTod,setMoon,get LI(){return LI},tapDipStar,dipStars,setLang:l=>{lang=l;applyLang();openLesson(LI)}};
 }
+{const e=document.getElementById('inset');if(e)e.addEventListener('click',()=>{if(innerWidth<=700)e.classList.toggle('open')})}

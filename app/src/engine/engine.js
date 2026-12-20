@@ -1,3 +1,4 @@
+import {recite,stopRecite,QARI} from './recite';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
@@ -141,7 +142,7 @@ function openLesson(i){hideInfo&&hideInfo();if(CUR&&CUR.leave)CUR.leave();LI=i;S
 $('nextBtn').onclick=()=>{blip(600);if(SI<CUR.steps.length-1)goStep(SI+1);else showAyah()};
 $('backBtn').onclick=()=>{blip(420);goStep(SI-1)};
 $('sayBtn').onclick=()=>say($('capT').textContent);
-$('inset').onclick=()=>$('inset').classList.toggle('mini');
+$('inset').onclick=()=>$('inset').classList.toggle(innerWidth<=700?'open':'mini');
 $('homeBtn').onclick=()=>{blip(480);upView=null;camera.up.set(0,1,0);controls.enabled=true;CUR.home()};
 $('labelBtn').onclick=e=>{labelsOn=!labelsOn;e.currentTarget.setAttribute('aria-pressed',labelsOn)};
 function syncPlay(){$('playBtn').setAttribute('aria-pressed',playing);$('pp').setAttribute('d',playing?'M7 5h4v14H7zM13 5h4v14h-4z':'M8 5l11 7-11 7z')}
@@ -152,11 +153,13 @@ $('langBtn').onclick=()=>{lang=lang==='bn'?'en':'bn';try{localStorage.setItem('m
 function applyLang(){infoRerender&&infoRerender();try{dispatchEvent(new Event('mse-lang'))}catch(e){}document.documentElement.lang=lang;$('langBtn').textContent=lang==='bn'?'EN':'বাং';if(APP.onLang)APP.onLang()}
 $('rng').addEventListener('input',e=>{if(CUR.slider&&CUR.slider.input)CUR.slider.input(e.target.value/1000)});
 function openCard(html){$('card').innerHTML=html;$('ov').style.display='grid';$('card').querySelector('button')?.focus()}
-function closeCard(){$('ov').style.display='none'}
+function closeCard(){stopRecite();$('ov').style.display='none'}
 function showAyah(){const a=CUR.ayah;blip(760,.25);const ref=a.ref.map(([s,v])=>`${bnNum(s)}:${bnNum(v)}`).join(', ');
- openCard(`<h2>${lang==='bn'?'কুরআন থেকে':'From the Quran'}</h2><span class="ref">${T(a.sn)} ${ref}</span><div class="ar">${a.ar}</div><div class="tr">${lang==='bn'?a.bn:a.en}</div>${lang==='bn'?`<div class="tr en">${a.en}</div>`:''}<div class="think">${T(a.think)}</div><div class="src">${lang==='bn'?'বাংলা অনুবাদ: মুহিউদ্দীন খান • English: Saheeh International':'Bangla: Muhiuddin Khan • English: Saheeh International'}</div><div id="cardBtns"><button class="cb" id="cBack">‹ ${lang==='bn'?'ফিরে যাই':'Back'}</button><button class="cb ic" id="cSay" aria-label="Listen"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/></svg></button><button class="cb go" id="cNext">${lang==='bn'?'খেলা শুরু ›':'Quiz time ›'}</button></div>`);
- say((lang==='bn'?a.bn:a.en)+'. '+T(a.think));
- $('cBack').onclick=closeCard;$('cSay').onclick=()=>say(lang==='bn'?a.bn:a.en);$('cNext').onclick=()=>showQuiz(0,0)}
+ openCard(`<h2>${lang==='bn'?'কুরআন থেকে':'From the Quran'}</h2><span class="ref">${T(a.sn)} ${ref}</span><div class="ar">${a.ar}</div><button class="qari" id="cQari"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><span id="cQariT"></span></button><div class="tr">${lang==='bn'?a.bn:a.en}</div>${lang==='bn'?`<div class="tr en">${a.en}</div>`:''}<div class="think">${T(a.think)}</div><div class="src">${lang==='bn'?'বাংলা অনুবাদ: মুহিউদ্দীন খান • English: Saheeh International':'Bangla: Muhiuddin Khan • English: Saheeh International'}</div><div id="cardBtns"><button class="cb" id="cBack">‹ ${lang==='bn'?'ফিরে যাই':'Back'}</button><button class="cb ic" id="cSay" aria-label="Listen"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/></svg></button><button class="cb go" id="cNext">${lang==='bn'?'খেলা শুরু ›':'Quiz time ›'}</button></div>`);
+ const qT=st=>{const e=$('cQariT');if(e)e.textContent=st==='on'?(lang==='bn'?'তিলাওয়াত চলছে — থামাও':'Reciting — tap to stop'):st==='err'?(lang==='bn'?'তিলাওয়াত শুনতে ইন্টারনেট লাগবে':'Recitation needs internet'):(lang==='bn'?'তিলাওয়াত শুনি — ':'Listen — ')+T(QARI)};
+ let qOn=false;const qPlay=()=>{if(qOn){stopRecite();qOn=false;qT();return}speechSynthesis.cancel();qOn=true;qT('on');recite(a.ref,(p,err)=>{if(p)return;qOn=false;qT(err?'err':'');if(!err)say((lang==='bn'?a.bn:a.en)+'. '+T(a.think))})};
+ qT();$('cQari').onclick=qPlay;if(voiceOn)qPlay();else say((lang==='bn'?a.bn:a.en)+'. '+T(a.think));
+ $('cBack').onclick=closeCard;$('cSay').onclick=()=>{stopRecite();say(lang==='bn'?a.bn:a.en)};$('cNext').onclick=()=>{stopRecite();showQuiz(0,0)}}
 function showQuiz(qi,score){const Q=CUR.quiz[qi];
  const opts=Q.o.map(([ic,lab,ok])=>`<button class="opt" data-ok="${ok?1:0}">${icon(ic)}<span>${typeof lab==='number'?'':T(lab)}</span></button>`).join('');
  openCard(`<h2>${T(Q.q)}</h2><div class="sm" style="opacity:.6">${lang==='bn'?'প্রশ্ন':'Question'} ${bnNum(qi+1)}/${bnNum(CUR.quiz.length)}</div><div class="opts">${opts}</div>`);say(T(Q.q));

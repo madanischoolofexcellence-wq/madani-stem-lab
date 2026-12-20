@@ -1,26 +1,32 @@
 import * as THREE from 'three';
-import {$,TAU,lerp,ease,lang,playing,T,bnD,bloom,outline,M,rnd,sky,stars,mosque,palm,cloud,hemi,dir,flyTo,portrait,V,blip,splash,svg,icon,done,setCap,env,down,boot} from '../engine/engine.js';
+import {$,TAU,lerp,ease,lang,playing,T,bnD,bloom,outline,M,rnd,sky,stars,mosque,palm,cloud,hemi,dir,renderer,flyTo,portrait,V,blip,splash,svg,icon,done,setCap,env,down,boot} from '../engine/engine.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import '../engine/info-data';
-/* ===== Madani Little Coders 3D — guide Bindu with code blocks ===== */
+/* ===== Madani Little Coders 3D — guide Little Madanian with code blocks ===== */
 const B=(bn,en)=>({bn,en});
-const DAYC={hemi:1.1,hemiCol:0xe6f4ff,hemiGround:0x6a8a5a,dir:{pos:V(10,22,12),i:2.3},top:'#5ab8ff',bot:'#dff4ff',glow:0,stars:false,bloom:.25,minD:8,maxD:46,maxP:1.25};
+const DAYC={hemi:.95,hemiCol:0xf4f1e8,hemiGround:0x9aa88a,dir:{pos:V(9,18,11),i:2.1},top:'#9fcfe8',bot:'#f1f6f2',glow:0,stars:false,bloom:.08,minD:8,maxD:46,maxP:1.5};
+/* soft, realistic look: standard (PBR) materials, rounded tiles, real shadows */
+const PBR=(color,r=.85,extra={})=>new THREE.MeshStandardMaterial({color,roughness:r,metalness:0,...extra});
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+if(dir){dir.castShadow=true;dir.shadow.mapSize.set(1024,1024);const sc=dir.shadow.camera;sc.left=-16;sc.right=16;sc.top=16;sc.bottom=-16;sc.near=1;sc.far=60;dir.shadow.bias=-.0008;dir.shadow.normalBias=.02;dir.shadow.radius=4}
+const sm=o=>{o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});return o};
 /* ---- UI ---- */
 const cst=document.createElement('style');cst.textContent=`
 #cbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--capH,80px) + 16px);width:min(760px,calc(100vw - 16px));z-index:6;display:none;flex-direction:column;gap:7px}
-#cprog{display:flex;align-items:center;gap:5px;min-height:62px;background:#fff8e8f2;border-radius:20px;padding:6px 8px;box-shadow:0 5px 0 #0005;overflow-x:auto;scrollbar-width:none}
+#cprog{display:flex;align-items:center;gap:5px;min-height:62px;background:#fbf8f1f2;border-radius:20px;padding:6px 8px;box-shadow:0 5px 0 #0005;overflow-x:auto;scrollbar-width:none}
 #cprog::-webkit-scrollbar{display:none}
 #cprog .ph{color:#8a7f9a;font-weight:700;font-size:15px;padding:0 8px}
 #cpal{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}#cpal::-webkit-scrollbar{display:none}
 .cb3{flex:none;display:flex;align-items:center;gap:4px;border:0;border-radius:14px;padding:5px 9px 3px 5px;font:800 15px 'Baloo Da 2',sans-serif;color:#fff;box-shadow:0 4px 0 #0004;cursor:pointer;min-height:46px}
 .cb3 svg{width:32px;height:32px;flex:none}
-.cb3.mv{background:#2f8fe8}.cb3.tn{background:#9a5ae8}.cb3.jp{background:#f08a24}.cb3.pk{background:#1fae6a}.cb3.lp{background:#e84a6a}.cb3.le{background:#b03a5a}
-.cb3.on{outline:4px solid #ffc531;transform:translateY(-3px)}
+.cb3.mv{background:#4a8fc4}.cb3.tn{background:#8a7cc4}.cb3.jp{background:#d99a52}.cb3.pk{background:#4a9e78}.cb3.lp{background:#c97088}.cb3.le{background:#a26478}
+.cb3{transition:transform .18s ease,box-shadow .18s ease}.cb3:active{transform:translateY(2px);box-shadow:0 2px 0 #0004}.cb3.on{outline:4px solid #f3d27a;transform:translateY(-3px)}
 .cb3.in{margin-left:10px}
 #cprog .cb3{min-height:48px;padding:3px 7px 1px 3px}#cprog .cb3 span{display:none}
 .cgo{flex:none;border:0;border-radius:999px;font:800 17px 'Baloo Da 2',sans-serif;min-height:46px;padding:4px 16px 2px;cursor:pointer;box-shadow:0 4px 0 #0005}
-.cgo.run{background:#ffc531;color:#1d1a4a}.cgo.rst{background:#1d1a4acc;color:#fff;border:2px solid #fff4}.cgo.clr{background:#fff;color:#1d1a4a}
+.cgo.run{background:#f3d27a;color:#2a2a3a}.cgo.rst{background:#1d1a4acc;color:#fff;border:2px solid #fff4}.cgo.clr{background:#fff;color:#1d1a4a}
 #cinfo{position:fixed;top:112px;left:50%;transform:translateX(-50%);background:#1d1a4acc;color:#fff;border-radius:999px;padding:4px 14px 2px;font-weight:800;z-index:5;display:none;white-space:nowrap}
-@media(max-width:700px){#tools{top:112px!important;bottom:auto!important;transform:none!important}#cinfo{top:auto;bottom:calc(var(--capH,80px) + 130px)}#cbar{bottom:calc(var(--capH,80px) + 10px)}.cb3{min-height:42px;font-size:13.5px;padding:4px 7px 2px 4px}.cb3 svg{width:28px;height:28px}#cprog{min-height:56px}#cinfo{top:108px;font-size:14px}.cgo{min-height:42px;padding:3px 12px 1px;font-size:15px}}`;
+@media(max-width:700px){#tools{top:112px!important;bottom:auto!important;transform:none!important}#cbar{bottom:calc(var(--capH,80px) + 10px)}.cb3{min-height:42px;font-size:13.5px;padding:4px 7px 2px 4px}.cb3 svg{width:28px;height:28px}#cprog{min-height:56px}#cinfo{top:108px;bottom:auto;font-size:13px;padding:3px 12px 1px}.cgo{min-height:42px;padding:3px 12px 1px;font-size:15px}}`;
 document.head.appendChild(cst);
 const cbar=document.createElement('div');cbar.id='cbar';cbar.innerHTML='<div id="cprog"></div><div id="cpal"></div>';document.body.appendChild(cbar);
 const cinfo=document.createElement('div');cinfo.id='cinfo';document.body.appendChild(cinfo);
@@ -41,19 +47,26 @@ function renderPal(){const p=$('cpal');p.innerHTML='';[...palette].forEach(k=>{c
  const go=document.createElement('button');go.className='cgo run';go.textContent=T(B('▶ চালাও','▶ Run'));go.onclick=()=>run();const rs=document.createElement('button');rs.className='cgo rst';rs.textContent=T(B('↺ আবার','↺ Reset'));rs.onclick=()=>{stopRun();resetLevel()};const cl=document.createElement('button');cl.className='cgo clr';cl.textContent=T(B('মুছে ফেলো','Clear'));cl.onclick=()=>{if(running)return;prog=[];renderProg()};p.append(go,rs,cl)}
 /* ---- world ---- */
 const GW=new THREE.Group();
-const sea=new THREE.Mesh(new THREE.CircleGeometry(60,64).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x2f8fe8,roughness:.25,metalness:.05}));sea.position.y=-.35;GW.add(sea);
-const waves=[];for(let i=0;i<26;i++){const w=new THREE.Mesh(new THREE.TorusGeometry(.6+rnd()*.6,.05,6,24,Math.PI),new THREE.MeshBasicMaterial({color:0xcfeaff,transparent:true,opacity:.7}));w.rotation.x=-Math.PI/2;const a=rnd()*TAU,r=12+rnd()*20;w.position.set(Math.cos(a)*r,-.3,Math.sin(a)*r);w.userData.ph=rnd()*TAU;GW.add(w);waves.push(w)}
+const seaGeo=new THREE.PlaneGeometry(130,130,80,80).rotateX(-Math.PI/2);const sea=new THREE.Mesh(seaGeo,new THREE.MeshStandardMaterial({color:0x6fb7d4,roughness:.22,metalness:.05,transparent:true,opacity:.94}));sea.position.y=-.35;sea.receiveShadow=true;GW.add(sea);const seaY=Float32Array.from(seaGeo.attributes.position.array);
+const waves=[];for(let i=0;i<26;i++){const w=new THREE.Mesh(new THREE.TorusGeometry(.6+rnd()*.6,.05,6,24,Math.PI),new THREE.MeshBasicMaterial({color:0xeaf6fa,transparent:true,opacity:.5}));w.rotation.x=-Math.PI/2;const a=rnd()*TAU,r=12+rnd()*20;w.position.set(Math.cos(a)*r,-.3,Math.sin(a)*r);w.userData.ph=rnd()*TAU;GW.add(w);waves.push(w)}
 for(let i=0;i<5;i++){const c=cloud(1.3+rnd()*.5);c.position.set(-20+i*10,9+rnd()*3,-16-rnd()*8);GW.add(c)}
 const board=new THREE.Group();GW.add(board);
 const TS=2;let grid=[],W=0,H=0,dates=[],goal=null,got=0,need=0;
-// Bindu
-const bindu=new THREE.Group();{const pts=[];for(let i=0;i<=20;i++){const t=i/20;const y=t*1.5;const r=t<.62?Math.sin(t/.62*Math.PI/2)*.55:.55*Math.cos((t-.62)/.38*Math.PI/2)**1.2;pts.push(new THREE.Vector2(Math.max(r,.001),y))}
- const body=M(new THREE.LatheGeometry(pts,40),0x4fb4ff,1.05,{});bindu.add(body);
- const eyeW=new THREE.MeshBasicMaterial({color:0xffffff}),eyeB=new THREE.MeshBasicMaterial({color:0x1d1a4a});[-1,1].forEach(s=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.1,16,12),eyeW);e.position.set(.47,.62,s*.17);e.scale.x=.5;const p=new THREE.Mesh(new THREE.SphereGeometry(.06,12,8),eyeB);p.position.set(.52,.63,s*.17);bindu.add(e,p)});
- const sm=new THREE.Mesh(new THREE.TorusGeometry(.12,.025,6,16,Math.PI),eyeB);sm.position.set(.53,.45,0);sm.rotation.set(0,Math.PI/2,Math.PI);bindu.add(sm);
- [-1,1].forEach(s=>{const c=new THREE.Mesh(new THREE.SphereGeometry(.06,10,8),new THREE.MeshBasicMaterial({color:0xff9ab0}));c.position.set(.5,.5,s*.3);bindu.add(c)});
- const cap=M(new THREE.SphereGeometry(.28,20,12,0,TAU,0,Math.PI/2),0x1fae6a,1.06);cap.position.y=1.2;cap.scale.y=.7;bindu.add(cap)}
-const shadowB=new THREE.Mesh(new THREE.CircleGeometry(.5,24).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.22}));GW.add(shadowB);
+// Little Madanian — a faceless child in a white kurta and tupi, with a backpack so you can tell which way they face
+const bindu=new THREE.Group();const limbs={};{const skin=PBR(0xe8bd96,.7),kurta=PBR(0xf4f2ec,.9),pants=PBR(0x6f8fa8,.85),shoe=PBR(0x5a4a3a,.6),bag=PBR(0x5f9f7a,.8),cap=PBR(0xffffff,.95);
+ const fig=new THREE.Group();fig.scale.setScalar(.62);bindu.add(fig);
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.62,8,20),kurta);torso.position.y=1.18;fig.add(torso);
+ const hem=new THREE.Mesh(new THREE.CylinderGeometry(.36,.42,.5,24),kurta);hem.position.y=.86;fig.add(hem);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.3,32,24),skin);head.position.y=1.92;fig.add(head);
+ const tupi=new THREE.Mesh(new THREE.SphereGeometry(.31,32,12,0,TAU,0,Math.PI*.42),cap);tupi.position.y=1.95;fig.add(tupi);
+ const pack=new THREE.Mesh(new RoundedBoxGeometry(.26,.5,.44,3,.08),bag);pack.position.set(-.36,1.22,0);fig.add(pack);
+ const legG=s=>{const g=new THREE.Group();g.position.set(0,.66,s*.15);const l=new THREE.Mesh(new THREE.CapsuleGeometry(.1,.4,4,10),pants);l.position.y=-.3;g.add(l);const f=new THREE.Mesh(new RoundedBoxGeometry(.3,.12,.16,2,.05),shoe);f.position.set(.07,-.6,0);g.add(f);fig.add(g);return g};
+ const armG=s=>{const g=new THREE.Group();g.position.set(0,1.5,s*.4);const a=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.42,4,10),kurta);a.position.y=-.27;g.add(a);const h=new THREE.Mesh(new THREE.SphereGeometry(.085,12,10),skin);h.position.y=-.55;g.add(h);fig.add(g);return g};
+ limbs.lL=legG(-1);limbs.lR=legG(1);limbs.aL=armG(-1);limbs.aR=armG(1);limbs.fig=fig;sm(bindu)}
+// a soft arrow on the ground shows the way Little Madanian is facing
+const faceArrow=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(.55,0),new THREE.Vector2(.25,.22),new THREE.Vector2(.25,-.22)])).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.75,depthWrite:false}));faceArrow.position.y=.02;bindu.add(faceArrow);
+function stride(k,amp=.6){const a=Math.sin(k*Math.PI*2)*amp;limbs.lL.rotation.z=a;limbs.lR.rotation.z=-a;limbs.aL.rotation.z=-a*.8;limbs.aR.rotation.z=a*.8}
+const shadowB=new THREE.Mesh(new THREE.CircleGeometry(.45,24).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x2a3a3a,transparent:true,opacity:.12,depthWrite:false}));GW.add(shadowB);
 bindu.scale.setScalar(1.25);GW.add(bindu);
 const bState={c:0,r:0,d:0,h:0};
 const sparks=[];function burst(p,col=0xffc531,n=18){for(let i=0;i<n;i++){const s=new THREE.Mesh(new THREE.OctahedronGeometry(.1),new THREE.MeshBasicMaterial({color:col}));s.position.copy(p);s.userData={v:V((rnd()-.5)*4,2+rnd()*3,(rnd()-.5)*4),l:1};GW.add(s);sparks.push(s)}}
@@ -61,15 +74,15 @@ function confetti(){const p=bindu.position.clone().add(V(0,1.5,0));[0xffc531,0xf
 function tileH(c,r){const ch=grid[r]?.[c];if(!ch||ch==='.')return null;return 'hE'.includes(ch)?1:0}
 function wpos(c,r,h){return V((c-(W-1)/2)*TS,h*.8,(r-(H-1)/2)*TS)}
 function buildBoard(L){board.clear();grid=L.map;H=grid.length;W=Math.max(...grid.map(r=>r.length));dates=[];goal=null;got=0;need=0;
- const grass=[0x7ed957,0x6fcf4f],dirt=0xc98b5a;
+ const grass=[0x9cc97c,0x91bf72],dirt=0xc9a27a;
  for(let r=0;r<H;r++)for(let c=0;c<W;c++){const ch=grid[r][c]||'.';if(ch==='.')continue;const h=tileH(c,r);const p=wpos(c,r,h);
-  const col=M(new THREE.BoxGeometry(TS*.96,.6+h*.8,TS*.96),dirt,1.03);col.position.set(p.x,(h*.8-.6)/2+.0,p.z);board.add(col);
-  const top=M(new THREE.BoxGeometry(TS*.96,.18,TS*.96),grass[(r+c)%2],1.03);top.position.set(p.x,h*.8+.05,p.z);board.add(top);
-  if(ch==='D'||ch==='E'){const d=new THREE.Group();const fr=M(new THREE.SphereGeometry(.22,16,12),0x7a3a1a,1.08);fr.scale.y=1.5;d.add(fr);const st=M(new THREE.CylinderGeometry(.03,.03,.2,6),0x3a6a2a,0);st.position.y=.36;d.add(st);d.position.set(p.x,h*.8+.75,p.z);d.userData={c,r,got:false};board.add(d);dates.push(d);need++}
-  if(ch==='F'){const g=new THREE.Group();const m=mosque(.32);g.add(m);const ring=new THREE.Mesh(new THREE.TorusGeometry(.9,.07,8,40),new THREE.MeshBasicMaterial({color:0xffc531}));ring.rotation.x=-Math.PI/2;ring.position.y=.2;g.add(ring);g.position.set(p.x,h*.8+.14,p.z);board.add(g);goal={c,r,g,ring}}
+  const col=new THREE.Mesh(new RoundedBoxGeometry(TS*.94,.6+h*.8,TS*.94,3,.08),PBR(dirt,.95));col.castShadow=col.receiveShadow=true;col.position.set(p.x,(h*.8-.6)/2+.0,p.z);board.add(col);
+  const top=new THREE.Mesh(new RoundedBoxGeometry(TS*.96,.2,TS*.96,3,.07),PBR(grass[(r+c)%2],.9));top.receiveShadow=true;top.position.set(p.x,h*.8+.05,p.z);board.add(top);
+  if(ch==='D'||ch==='E'){const d=new THREE.Group();const fr=new THREE.Mesh(new THREE.SphereGeometry(.22,24,16),PBR(0x6a3418,.35));fr.castShadow=true;fr.scale.y=1.5;d.add(fr);const st=M(new THREE.CylinderGeometry(.03,.03,.2,6),0x3a6a2a,0);st.position.y=.36;d.add(st);d.position.set(p.x,h*.8+.75,p.z);d.userData={c,r,got:false};board.add(d);dates.push(d);need++}
+  if(ch==='F'){const g=new THREE.Group();const m=sm(mosque(.32));g.add(m);const ring=new THREE.Mesh(new THREE.TorusGeometry(.9,.07,8,40),new THREE.MeshBasicMaterial({color:0xf3d27a}));ring.rotation.x=-Math.PI/2;ring.position.y=.2;g.add(ring);g.position.set(p.x,h*.8+.14,p.z);board.add(g);goal={c,r,g,ring}}
   if(ch==='g'&&rnd()<.25&&!(c===L.s[0]&&r===L.s[1])){}}
  // decoration around the island
- for(let i=0;i<10;i++){const a=i/10*TAU+rnd()*.3,R=Math.max(W,H)*TS*.5+3+rnd()*3;const isl=M(new THREE.CylinderGeometry(.7+rnd()*.6,1+rnd()*.6,.5,10),0xf2d79a,1.03);isl.position.set(Math.cos(a)*R,-.2,Math.sin(a)*R);board.add(isl);if(rnd()<.7){const pm=palm(.5+rnd()*.3);pm.position.set(isl.position.x,.05,isl.position.z);board.add(pm)}}}
+ for(let i=0;i<10;i++){const a=i/10*TAU+rnd()*.3,R=Math.max(W,H)*TS*.5+3+rnd()*3;const isl=new THREE.Mesh(new THREE.CylinderGeometry(.7+rnd()*.6,1+rnd()*.6,.5,24),PBR(0xeedcb0,.95));isl.receiveShadow=true;isl.position.set(Math.cos(a)*R,-.2,Math.sin(a)*R);board.add(isl);if(rnd()<.7){const pm=sm(palm(.5+rnd()*.3));pm.position.set(isl.position.x,.05,isl.position.z);board.add(pm)}}}
 function placeBindu(){const p=wpos(bState.c,bState.r,bState.h);bindu.position.set(p.x,p.y+.14,p.z);bindu.rotation.set(0,-bState.d*Math.PI/2,0);bindu.scale.setScalar(1.25);bindu.visible=true}
 const DIRS=[[1,0],[0,1],[-1,0],[0,-1]];
 function resetLevel(){if(!lv)return;buildBoard(lv);bState.c=lv.s[0];bState.r=lv.s[1];bState.d=lv.s[2];bState.h=tileH(bState.c,bState.r)||0;placeBindu();runIx=-1;renderProg()}
@@ -77,35 +90,35 @@ function resetLevel(){if(!lv)return;buildBoard(lv);bState.c=lv.s[0];bState.r=lv.
 let anim=null;const SPEED={v:1};
 function tween(dur,fn){return new Promise(res=>{anim={t:0,dur:dur/SPEED.v,fn,res}})}
 function stopRun(){running=false;anim=null;runIx=-1}
-async function moveTo(c,r,h,jump){const a=bindu.position.clone(),b=wpos(c,r,h).add(V(0,.14,0));await tween(jump?.6:.42,k=>{bindu.position.lerpVectors(a,b,k);bindu.position.y+=Math.sin(k*Math.PI)*(jump?1.6:.45);const sq=1+Math.sin(k*Math.PI*2)*.08;bindu.scale.set(1.25/sq,1.25*sq,1.25/sq)});bindu.scale.setScalar(1.25);blip(jump?520:440,.06)}
+async function moveTo(c,r,h,jump){const a=bindu.position.clone(),b=wpos(c,r,h).add(V(0,.14,0));await tween(jump?.7:.55,k=>{const e=k*k*(3-2*k);bindu.position.lerpVectors(a,b,e);bindu.position.y+=jump?Math.sin(k*Math.PI)*1.4:Math.abs(Math.sin(k*Math.PI*2))*.08;if(jump){const c=Math.sin(k*Math.PI);limbs.lL.rotation.z=limbs.lR.rotation.z=-c*.5;limbs.aL.rotation.z=limbs.aR.rotation.z=c*1.2}else stride(k)});stride(0,0);blip(jump?520:440,.06)}
 async function bump(){const a=bindu.position.clone(),[dx,dz]=DIRS[bState.d];await tween(.35,k=>{bindu.position.set(a.x+dx*Math.sin(k*Math.PI)*.35,a.y,a.z+dz*Math.sin(k*Math.PI)*.35)});blip(180,.18,'square',.05)}
 async function fall(c,r){const a=bindu.position.clone(),b=wpos(c,r,0);b.y=-.3;await tween(.45,k=>{bindu.position.lerpVectors(a,b,k);bindu.position.y+=Math.sin(k*Math.PI)*.6});splash();await tween(.6,k=>{bindu.position.y=-.3-k*1.4;bindu.rotation.z=k*.6})}
-async function turn(dd){const a=bindu.rotation.y,b=a-dd*Math.PI/2;bState.d=(bState.d+dd+4)%4;await tween(.3,k=>{bindu.rotation.y=lerp(a,b,ease(k))});blip(560,.05)}
+async function turn(dd){const a=bindu.rotation.y,b=a-dd*Math.PI/2;bState.d=(bState.d+dd+4)%4;await tween(.38,k=>{bindu.rotation.y=lerp(a,b,ease(k));stride(k*.5,.25)});stride(0,0);blip(560,.05)}
 function flat(p){const out=[];const st=[];for(const b of p){if(b.k==='S'){st.push({n:b.n,body:[]});continue}if(b.k==='E'){if(st.length){const L=st.pop();const rep=[];for(let i=0;i<L.n;i++)rep.push(...L.body);(st.length?st[st.length-1].body:out).push(...rep)}continue}const ref={k:b.k,ix:p.indexOf(b)};(st.length?st[st.length-1].body:out).push(ref)}while(st.length){const L=st.pop();const rep=[];for(let i=0;i<L.n;i++)rep.push(...L.body);(st.length?st[st.length-1].body:out).push(...rep)}return out}
-async function run(){if(running||!prog.length)return;resetLevel();running=true;const steps=flat(prog);setCap(B('বিন্দু তোমার কোড মেনে চলছে…','Bindu is following your code…'));
+async function run(){if(running||!prog.length)return;resetLevel();running=true;const steps=flat(prog);setCap(B('Little Madanian তোমার কোড মেনে চলছে…','Little Madanian is following your code…'));
  for(const s of steps){if(!running)return;runIx=s.ix;renderProg();
   if(s.k==='L')await turn(-1);else if(s.k==='R')await turn(1);
   else if(s.k==='P'){const d=dates.find(d=>d.userData.c===bState.c&&d.userData.r===bState.r&&!d.userData.got);if(d){d.userData.got=true;got++;blip(880,.12);const p0=d.position.clone();burst(p0);await tween(.4,k=>{d.position.y=p0.y+k*1.2;d.scale.setScalar(1-k)});d.visible=false;renderProg()}else{await bump();return fail(B('এখানে কোনো খেজুর নেই!','There is no date here!'))}}
   else{const [dx,dz]=DIRS[bState.d];const nc=bState.c+dx,nr=bState.r+dz,th=tileH(nc,nr);
-   if(th===null){await fall(nc,nr);return fail(B('ঝপাৎ! বিন্দু পানিতে পড়ে গেল। আবার চেষ্টা করো!','Splash! Bindu fell in the water. Try again!'))}
+   if(th===null){await fall(nc,nr);return fail(B('ঝপাৎ! Little Madanian পানিতে পড়ে গেল। আবার চেষ্টা করো!','Splash! Little Madanian fell in the water. Try again!'))}
    if(s.k==='F'&&th!==bState.h){await bump();return fail(th>bState.h?B('উঁচু ধাপ! এখানে "লাফ দাও" লাগবে।','A high step! You need "Jump" here.'):B('নিচু ধাপ — এখানে "লাফ দাও" ব্যবহার করো।','A step down — use "Jump" here.'))}
    if(s.k==='J'&&th===bState.h){await moveTo(nc,nr,th,true)}else await moveTo(nc,nr,th,s.k==='J');bState.c=nc;bState.r=nr;bState.h=th}
   await tween(.08,()=>{})}
  runIx=-1;running=false;renderProg();
  const atGoal=goal&&bState.c===goal.c&&bState.r===goal.r;
- if(lv.free){if(need&&got===need){confetti();setCap(B('দারুণ! সব খেজুর তোলা হয়েছে! আরও কোড লিখে দেখো।','Great! You collected every date! Try writing more code.'),true)}else setCap(B(`খেজুর: ${bnD(got)}/${bnD(need)} — আরও কোড লেখো!`,`Dates: ${got}/${need} — write more code!`))}else if(atGoal&&got===need){win()}else{fail(atGoal?B('মসজিদে পৌঁছেছ, কিন্তু সব খেজুর তোলা হয়নি!','You reached the mosque, but some dates are left!'):B('প্রায় হয়েছে! বিন্দু এখনো মসজিদে পৌঁছায়নি।','Nearly! Bindu has not reached the mosque yet.'))}}
+ if(lv.free){if(need&&got===need){confetti();setCap(B('দারুণ! সব খেজুর তোলা হয়েছে! আরও কোড লিখে দেখো।','Great! You collected every date! Try writing more code.'),true)}else setCap(B(`খেজুর: ${bnD(got)}/${bnD(need)} — আরও কোড লেখো!`,`Dates: ${got}/${need} — write more code!`))}else if(atGoal&&got===need){win()}else{fail(atGoal?B('মসজিদে পৌঁছেছ, কিন্তু সব খেজুর তোলা হয়নি!','You reached the mosque, but some dates are left!'):B('প্রায় হয়েছে! Little Madanian এখনো মসজিদে পৌঁছায়নি।','Nearly! Little Madanian has not reached the mosque yet.'))}}
 function fail(msg){running=false;runIx=-1;renderProg();setCap(msg,true);blip(250,.25,'triangle')}
 function win(){confetti();blip(660,.12);setTimeout(()=>blip(880,.12),130);setTimeout(()=>blip(1100,.25),260);
  const n=prog.length,stars=n<=lv.best?3:n<=lv.best+2?2:1;try{const k='mse-code-'+lv.id;const old=+localStorage.getItem(k)||0;if(stars>old)localStorage.setItem(k,stars)}catch(e){}
  setCap(B(`মাশাআল্লাহ! ধাঁধা শেষ — ${'⭐'.repeat(stars)} ${stars<3?`(${bnD(lv.best)}টা ব্লকে করা যায়!)`:''} "পরের" চাপো।`,`MashaAllah! Puzzle solved — ${'⭐'.repeat(stars)} ${stars<3?`(it can be done in ${lv.best} blocks!)`:''} Press "Next".`),true)}
 /* ---- levels ---- */
 const LV={
- a1:{id:'a1',map:['SggF'],s:[0,0,0],best:3,pal:'F',t:B('বিন্দুকে মসজিদে নিয়ে যাও! "সামনে যাও" ব্লকে তিনবার চাপো, তারপর "চালাও"।','Take Bindu to the mosque! Tap "Forward" three times, then "Run".')},
+ a1:{id:'a1',map:['SggF'],s:[0,0,0],best:3,pal:'F',t:B('Little Madanian-কে মসজিদে নিয়ে যাও! "সামনে যাও" ব্লকে তিনবার চাপো, তারপর "চালাও"।','Take Little Madanian to the mosque! Tap "Forward" three times, then "Run".')},
  a2:{id:'a2',map:['SgDgF'],s:[0,0,0],best:5,pal:'FP',t:B('পথে একটা খেজুর আছে। খেজুরের ওপর গিয়ে "খেজুর তোলো" দাও, তারপর মসজিদে যাও।','There is a date on the way. Stand on it, use "Pick up", then go to the mosque.')},
- a3:{id:'a3',map:['Sgg.','..g.','..F.'],s:[0,0,0],best:5,pal:'FLR',t:B('পথ বাঁক নিয়েছে! কোন দিকে ঘুরবে? বিন্দুর মুখ যেদিকে, সেদিক থেকে ভাবো।','The path turns! Which way? Think from the way Bindu is facing.')},
+ a3:{id:'a3',map:['Sgg.','..g.','..F.'],s:[0,0,0],best:5,pal:'FLR',t:B('পথ বাঁক নিয়েছে! কোন দিকে ঘুরবে? Little Madanian-এর মুখ যেদিকে, সেদিক থেকে ভাবো।','The path turns! Which way? Think from the way Little Madanian is facing.')},
  b1:{id:'b1',map:['Sg..','.gg.','..gF'],s:[0,0,0],best:9,pal:'FLR',t:B('আঁকাবাঁকা সিঁড়ি পথ! ডানে-বামে মিলিয়ে ঘোরো।','A zig-zag staircase path! Mix right and left turns.')},
  b2:{id:'b2',map:['SgDg','...g','..Fg'],s:[0,0,0],best:9,pal:'FLRP',t:B('খেজুর তোলো, তারপর ঘুরে ঘুরে মসজিদে যাও।','Pick the date, then turn your way to the mosque.')},
- b3:{id:'b3',map:['.gF','.g.','Sg.'],s:[0,2,0],best:6,pal:'FLR',t:B('এবার বিন্দু নিচ থেকে শুরু করছে। ওপরে যেতে কোন দিকে ঘুরবে?','Now Bindu starts at the bottom. Which way to turn to go up?')},
+ b3:{id:'b3',map:['.gF','.g.','Sg.'],s:[0,2,0],best:6,pal:'FLR',t:B('এবার Little Madanian নিচ থেকে শুরু করছে। ওপরে যেতে কোন দিকে ঘুরবে?','Now Little Madanian starts at the bottom. Which way to turn to go up?')},
  c1:{id:'c1',map:['SghgF'],s:[0,0,0],best:4,pal:'FJ',t:B('উঁচু ধাপ! ধাপে উঠতে আর নামতে "লাফ দাও" ব্লক লাগে।','A high step! Use "Jump" to go up and down a step.')},
  c2:{id:'c2',map:['SghE','...F'],s:[0,0,0],best:6,pal:'FLRJP',t:B('খেজুরটা টিলার ওপরে! লাফিয়ে ওঠো, খেজুর তোলো, তারপর লাফিয়ে নামো মসজিদে।','The date is on top of the hill! Jump up, pick it, then jump down to the mosque.')},
  c3:{id:'c3',map:['Sghhg','....g','Fggg.'],s:[0,0,0],best:12,pal:'FLRJ',t:B('টিলা পেরিয়ে লম্বা পথ। কোথায় লাফ, কোথায় হাঁটা — ভেবে দেখো!','A long path over hills. Where to jump, where to walk — think it through!')},
@@ -121,9 +134,11 @@ const mk=(id,icon,title,ids,ayah,quiz,intro)=>({id,g:GW,icon,t:title,env:DAYC,no
  home:()=>flyTo(camFor(),V(0,0,0)),enter:()=>{cbar.style.display='flex'},leave:()=>{stopRun();cbar.style.display='none';cinfo.style.display='none'},
  steps:[intro,...ids.map(i=>lvStep(LV[i]))],update:upd,ayah,quiz});
 function upd(dt,t){if(anim){anim.t+=dt;const k=Math.min(1,anim.t/anim.dur);anim.fn(k);if(k>=1){const r=anim.res;anim=null;r()}}
- if(!running&&!anim)bindu.position.y+=Math.sin(t*3)*.002;shadowB.position.set(bindu.position.x,Math.max(-.33,bindu.position.y>0?(tileH(bState.c,bState.r)??-1)*.8+.15:-.33),bindu.position.z);
+ shadowB.position.set(bindu.position.x,Math.max(-.33,bindu.position.y>0?(tileH(bState.c,bState.r)??-1)*.8+.15:-.33),bindu.position.z);
  dates.forEach(d=>{if(!d.userData.got){d.rotation.y+=dt*1.5;d.position.y+=Math.sin(t*2+d.userData.c)*.003}});if(goal)goal.ring.scale.setScalar(1+.08*Math.sin(t*4));
- waves.forEach(w=>{w.material.opacity=.35+.35*Math.sin(t*1.5+w.userData.ph)});
+ waves.forEach(w=>{w.material.opacity=.2+.25*Math.sin(t*1.2+w.userData.ph)});
+ {const P=seaGeo.attributes.position.array;for(let i=0;i<P.length;i+=3){const x=seaY[i],z=seaY[i+2];P[i+1]=Math.sin(x*.35+t*1.1)*.06+Math.cos(z*.4+t*.9)*.06}seaGeo.attributes.position.needsUpdate=true;if(((t*10)|0)%3===0)seaGeo.computeVertexNormals()}
+ if(!running&&!anim&&limbs.fig){limbs.fig.position.y=Math.sin(t*2.2)*.01;limbs.aL.rotation.z=Math.sin(t*1.6)*.05;limbs.aR.rotation.z=-Math.sin(t*1.6)*.05}
  for(const s of[...sparks]){const u=s.userData;u.l-=dt;u.v.y-=dt*8;s.position.addScaledVector(u.v,dt);s.rotation.x+=dt*5;if(u.l<=0){GW.remove(s);sparks.splice(sparks.indexOf(s),1)}}}
 const ICN=(c,p)=>`<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="${c}"/>${p}</svg>`;
 const AY1={ref:[[96,1]],sn:B('সূরা আল-আলাক','Surah Al-\'Alaq'),ar:'ٱقۡرَأۡ بِٱسۡمِ رَبِّكَ ٱلَّذِي خَلَقَ',bn:'পাঠ করুন আপনার পালনকর্তার নামে যিনি সৃষ্টি করেছেন',en:'Recite in the name of your Lord who created',think:B('শেখা শুরু করি আল্লাহর নামে। প্রতিটা কোডের শুরুতে "বিসমিল্লাহ" বলি!','We begin learning in Allah\'s name. Say "Bismillah" before you code!')};
@@ -132,11 +147,11 @@ const AY3={ref:[[96,4],[96,5]],sn:B('সূরা আল-আলাক','Surah Al
 const AY4={ref:[[67,3]],sn:B('সূরা আল-মুলক','Surah Al-Mulk'),ar:'ٱلَّذِي خَلَقَ سَبۡعَ سَمَٰوَٰتٖ طِبَاقٗاۖ مَّا تَرَىٰ فِي خَلۡقِ ٱلرَّحۡمَٰنِ مِن تَفَٰوُتٖۖ فَٱرۡجِعِ ٱلۡبَصَرَ هَلۡ تَرَىٰ مِن فُطُورٖ',bn:'তিনি সপ্ত আকাশ স্তরে স্তরে সৃষ্টি করেছেন। তুমি করুণাময় আল্লাহ তা’আলার সৃষ্টিতে কোন তফাত দেখতে পাবে না। আবার দৃষ্টিফেরাও; কোন ফাটল দেখতে পাও কি',en:'[And] who created seven heavens in layers. You do not see in the creation of the Most Merciful any inconsistency. So return [your] vision [to the sky]; do you see any breaks?',think:B('আল্লাহর সৃষ্টিতে সুন্দর নিয়ম আর নকশা বারবার ফিরে আসে — দিন-রাত, ঋতু, তারা। "বারবার" ব্লক আমাদের সেই নকশা খুঁজতে শেখায়।','Allah\'s creation is full of patterns that repeat — day and night, seasons, stars. The Repeat block teaches us to spot patterns.')};
 const Q=(q,o)=>({q,o});
 const W1=mk('w1',ICN('#2f8fe8',BI.F.replace('<svg viewBox="0 0 40 40">','<g transform="translate(4 4)">').replace('</svg>','</g>')),B('প্রথম পা — ধাপে ধাপে','First Steps — One by One'),['a1','a2','a3'],AY1,
- [Q(B('বিন্দুকে মুখ যেদিকে সেদিকে এক ঘর নিতে কোন ব্লক?','Which block moves Bindu one square the way it faces?'),[[BI.F.replace('#fff','#2f8fe8').replace('#fff','#2f8fe8'),B('সামনে যাও','Forward'),1],[BI.R.replace(/#fff/g,'#9a5ae8'),B('ডানে ঘোরো','Turn right')]])],
- {t:B('আসসালামু আলাইকুম! কম্পিউটার নিজে কিছু বোঝে না — আমরা ধাপে ধাপে নির্দেশ দিই। একে বলে কোড। চলো বিন্দুকে কোড দিয়ে চালাই!','Assalamu alaikum! A computer can\'t think for itself — we give it step-by-step instructions. That is called code. Let\'s guide Bindu with code!'),go:()=>{loadLevel(LV.a1)}});
+ [Q(B('Little Madanian-কে মুখ যেদিকে সেদিকে এক ঘর নিতে কোন ব্লক?','Which block moves Little Madanian one square the way it faces?'),[[BI.F.replace('#fff','#2f8fe8').replace('#fff','#2f8fe8'),B('সামনে যাও','Forward'),1],[BI.R.replace(/#fff/g,'#9a5ae8'),B('ডানে ঘোরো','Turn right')]])],
+ {t:B('আসসালামু আলাইকুম! কম্পিউটার নিজে কিছু বোঝে না — আমরা ধাপে ধাপে নির্দেশ দিই। একে বলে কোড। চলো Little Madanian-কে কোড দিয়ে চালাই!','Assalamu alaikum! A computer can\'t think for itself — we give it step-by-step instructions. That is called code. Let\'s guide Little Madanian with code!'),go:()=>{loadLevel(LV.a1)}});
 const W2=mk('w2',ICN('#9a5ae8',BI.R.replace('<svg viewBox="0 0 40 40">','<g transform="translate(4 4)">').replace('</svg>','</g>')),B('ডানে-বামে ঘোরা','Turning Left and Right'),['b1','b2','b3'],AY2,
- [Q(B('বিন্দুর মুখ উত্তরে। "ডানে ঘোরো" দিলে কোন দিকে মুখ হবে?','Bindu faces north. After "Turn right", which way does it face?'),[[svg('<rect width="80" height="80" rx="18" fill="#9a5ae8"/><path d="M20 40h40M48 28l12 12-12 12" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>'),B('পূর্বে','East'),1],[svg('<rect width="80" height="80" rx="18" fill="#9a5ae8"/><path d="M60 40H20M32 28L20 40l12 12" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>'),B('পশ্চিমে','West')]])],
- {t:B('ঘোরার সময় মনে রাখো — ডান-বাম হয় বিন্দুর নিজের মুখের দিক থেকে, তোমার দিক থেকে নয়!','When turning, remember — right and left are from Bindu\'s point of view, not yours!'),go:()=>loadLevel(LV.b1)});
+ [Q(B('Little Madanian-এর মুখ উত্তরে। "ডানে ঘোরো" দিলে কোন দিকে মুখ হবে?','Little Madanian faces north. After "Turn right", which way does it face?'),[[svg('<rect width="80" height="80" rx="18" fill="#9a5ae8"/><path d="M20 40h40M48 28l12 12-12 12" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>'),B('পূর্বে','East'),1],[svg('<rect width="80" height="80" rx="18" fill="#9a5ae8"/><path d="M60 40H20M32 28L20 40l12 12" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>'),B('পশ্চিমে','West')]])],
+ {t:B('ঘোরার সময় মনে রাখো — ডান-বাম হয় Little Madanian-এর নিজের মুখের দিক থেকে, তোমার দিক থেকে নয়!','When turning, remember — right and left are from Little Madanian\'s point of view, not yours!'),go:()=>loadLevel(LV.b1)});
 const W3=mk('w3',ICN('#f08a24',BI.J.replace('<svg viewBox="0 0 40 40">','<g transform="translate(4 4)">').replace('</svg>','</g>')),B('লাফিয়ে টিলায়','Jumping Hills'),['c1','c2','c3'],AY3,
  [Q(B('উঁচু ধাপে উঠতে কোন ব্লক লাগে?','Which block climbs a high step?'),[[BI.J.replace(/#fff/g,'#f08a24'),B('লাফ দাও','Jump'),1],[BI.F.replace(/#fff/g,'#2f8fe8'),B('সামনে যাও','Forward')]])],
  {t:B('দ্বীপে টিলা আছে! হেঁটে টিলায় ওঠা যায় না — লাফ দিতে হয়।','The island has hills! You can\'t walk up a hill — you have to jump.'),go:()=>loadLevel(LV.c1)});

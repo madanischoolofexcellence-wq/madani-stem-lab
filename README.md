@@ -25,7 +25,7 @@ verse from the Quran (Arabic, Bangla and English) and a picture quiz.
 | `apps/life.html` | Life Lab — seed to tree, parts of a plant, how leaves make food, life cycles, Sundarbans food chain |
 | `apps/stars.html` | Star Map — real night sky over Bangladesh, Orion, Pole Star, Sirius, Arabic star names |
 | `apps/force.html` | Force Lab — push & pull, falling on Earth & Moon, friction, seesaw, float or sink |
-| `apps/code.html` | Little Coders 3D — guide Bindu with code blocks, 13 puzzles + free play |
+| `apps/code.html` | Little Coders 3D — guide the Little Madanian with code blocks, 13 puzzles + free play |
 | `apps/makers.html` | Little Makers — 325 hands-on projects with animations |
 | `films/` | 9 short science films |
 
@@ -52,3 +52,9 @@ the linter, and can be moved to TypeScript one by one.
 - Verse texts come from the Uthmani text (QuranEnc), Bangla by Muhiuddin Khan, English by Saheeh International.
 
 See `HANDOVER.md` for hosting, the Android build and what comes next.
+
+## Maths films (Manim)
+`tools/films/films.py` draws the four maths/science films (How Big Is It?, Light from the Past, al-Biruni, al-Khwarizmi's balance) with [Manim](https://www.manim.community/). Render with `manim -qm films.py SizeScale LightTravel Biruni Algebra` (needs the Baloo Da 2 and Amiri fonts installed), then copy each film to `web/films/v/<key>-720p.mp4`. `cues.json` gives the second each ayah card appears; the films page pauses there for the recitation.
+
+## Recitation
+Ayah cards in every app, and the films, play the recitation of Sheikh Mahmoud Khalil al-Husary (murattal), streamed verse by verse from everyayah.com (`app/src/engine/recite.ts`). It needs internet; offline, the card says so and the lesson carries on.

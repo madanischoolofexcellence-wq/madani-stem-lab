@@ -19,6 +19,7 @@ export function addInfo(o: Record<string, InfoCard>): void { Object.assign(INFO,
 let getLang: () => Lang = () => 'bn';
 const CSS = `#info{position:fixed;z-index:8;top:64px;right:12px;width:min(380px,calc(100vw - 24px));max-height:calc(100vh - var(--capH,80px) - 90px);overflow:auto;background:#fff8e8;color:#1d1a4a;border-radius:26px;box-shadow:0 8px 0 #0006,0 0 0 4px #ffffff55;transform:translateX(120%);transition:transform .35s cubic-bezier(.2,.9,.3,1.2);font-family:'Baloo Da 2',system-ui,sans-serif}
 #info.on{transform:none}
+@media (max-width:700px){#info{top:auto;left:8px;right:8px;width:auto;bottom:calc(var(--capH,80px) + 12px);max-height:44vh;border-radius:22px;transform:translateY(140%)}#info.on{transform:none}#info .hd{min-height:62px;padding:10px 54px 8px 76px;border-radius:22px 22px 0 0}#info .pic{width:52px;height:52px;left:12px;top:8px}#info h3{font-size:20px;margin-top:2px}#info .sub{font-size:12.5px}#info .bd{padding:8px 10px 10px}#info .x{width:34px;height:34px;top:8px;right:8px}}
 #info:not(.on){visibility:hidden;box-shadow:none;transition:transform .3s,visibility 0s .3s}
 #info .hd{position:relative;padding:16px 16px 10px 104px;min-height:96px;border-radius:26px 26px 0 0;color:#fff}
 #info .pic{position:absolute;left:14px;top:12px;width:78px;height:78px;border-radius:50%;box-shadow:0 4px 0 #0004,inset -10px -10px 18px #0005,inset 8px 8px 14px #fff6;border:3px solid #fff}

@@ -3,6 +3,7 @@ import {$,TAU,lerp,clamp,ease,lang,playing,T,bnNum,camera,controls,bloom,gradN,t
 import {addInfo,_B} from '../engine/info';
 import earthUrl from '../assets/earth.webp';
 import '../engine/info-data';
+import {CG,CZ,CL} from './cosmos-more.js';
 /* ===== Cosmos: Milky Way, birth & life of stars, black holes ===== */
 const B=(bn,en)=>({bn,en});
 const SPACE={hemi:.35,dir:false,top:'#0b0830',bot:'#020210',glow:.25,stars:true,bloom:.8,minD:4,maxD:260};
@@ -343,4 +344,4 @@ addInfo({sz_core:{t:_B('সূর্যের কেন্দ্র','The Sun\'s
  sz_rad:{t:_B('বিকিরণ স্তর','Radiative zone'),sub:_B('আলোর গোলকধাঁধা','A maze for light'),c:'#ffa23a',c2:'#c8501a',rows:[[_B('আলো বেরোতে লাগে','Light takes'),_B('হাজার হাজার বছর','thousands of years',1)]],did:_B('আজ যে সূর্যের আলো দেখছ, তার শক্তি হয়তো হাজার হাজার বছর আগে কেন্দ্রে তৈরি হয়েছিল!','The sunlight you see today may have been made in the core thousands of years ago!'),more:_B('আলো এখানে বারবার কণার সাথে ধাক্কা খেয়ে এলোমেলো পথে চলে।','Light keeps bumping into particles here and wanders on a zig-zag path.')},
  sz_conv:{t:_B('পরিচলন স্তর','Convection zone'),sub:_B('ফুটন্ত গ্যাস','Boiling gas'),c:'#ff6a2a',c2:'#8a2a0a',rows:[[_B('উপরের তাপ','Surface heat'),_B('প্রায় ৫,৫০০°C','about 5,500°C')],[_B('দাগ','Spots'),_B('সৌরকলঙ্ক — একটু ঠান্ডা জায়গা','sunspots — slightly cooler patches',1)]],did:_B('সূর্যের গায়ের প্রতিটা দানা (গ্র্যানিউল) প্রায় ১,০০০ কিমি চওড়া — বাংলাদেশের চেয়েও বড়!','Each grain (granule) on the Sun\'s surface is about 1,000 km wide — bigger than Bangladesh!'),more:_B('গরম গ্যাস ওপরে উঠে আলো ছাড়ে, ঠান্ডা হয়ে আবার নিচে নামে।','Hot gas rises, gives off light, cools and sinks again.')}});
 
-boot({lessons:[C1,C2,C3,C4,CS,C5,C6]});
+boot({lessons:[C1,CG,CZ,CL,C2,C3,C4,CS,C5,C6]});
