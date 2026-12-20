@@ -1,7 +1,7 @@
 /* Madani STEM Lab — offline support.
    Every page, 3D engine, font and picture is saved on the device the first time the app opens,
    so lessons keep working without internet. Films play online only (they are large). */
-const VERSION = 'stem-a8da884ed0';
+const VERSION = 'stem-b61135a3e1';
 const FILES = [
 "./",
 "apps/code.html",
@@ -13,6 +13,20 @@ const FILES = [
 "apps/makers.html",
 "apps/sky.html",
 "apps/stars.html",
+"assets/code-CNt_dHJm.js",
+"assets/cont-DCG1sBCC.webp",
+"assets/cosmos-CbMDE3JV.js",
+"assets/earth-CxMGss-J.webp",
+"assets/earth-RI48MBPA.js",
+"assets/engine-B9RZLKpY.js",
+"assets/force-PxgcPM9Q.js",
+"assets/geo-BKg7Dpg0.js",
+"assets/life-CQ1aj7t2.js",
+"assets/modulepreload-polyfill-B5Qt9EMX.js",
+"assets/shared-DkC3n8uY.js",
+"assets/sky-DTAl44Ci.js",
+"assets/stars-DcUKx57J.js",
+"assets/three-Bbua_nLW.js",
 "films/index.html",
 "films/v/colours-720p.jpg",
 "films/v/day-and-night-720p.jpg",
@@ -39,20 +53,8 @@ const FILES = [
 "icons/icon-192.png",
 "icons/icon-512.png",
 "icons/maskable-512.png",
-"manifest.webmanifest",
-"vendor/three/LICENSE",
-"vendor/three/build/three.module.js",
-"vendor/three/examples/jsm/controls/OrbitControls.js",
-"vendor/three/examples/jsm/postprocessing/EffectComposer.js",
-"vendor/three/examples/jsm/postprocessing/MaskPass.js",
-"vendor/three/examples/jsm/postprocessing/OutputPass.js",
-"vendor/three/examples/jsm/postprocessing/Pass.js",
-"vendor/three/examples/jsm/postprocessing/RenderPass.js",
-"vendor/three/examples/jsm/postprocessing/ShaderPass.js",
-"vendor/three/examples/jsm/postprocessing/UnrealBloomPass.js",
-"vendor/three/examples/jsm/shaders/CopyShader.js",
-"vendor/three/examples/jsm/shaders/LuminosityHighPassShader.js",
-"vendor/three/examples/jsm/shaders/OutputShader.js"
+"licenses/three-LICENSE.txt",
+"manifest.webmanifest"
 ];
 
 self.addEventListener('install', e => {

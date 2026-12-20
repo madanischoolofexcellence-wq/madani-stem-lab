@@ -1,0 +1,14 @@
+[
+ {
+  "relation": [
+   "delegate_permission/common.handle_all_urls"
+  ],
+  "target": {
+   "namespace": "android_app",
+   "package_name": "org.madanischool.stemlab",
+   "sha256_cert_fingerprints": [
+    "77:EE:69:11:28:BB:49:D4:0F:F1:2C:BA:83:40:00:AA:88:6F:EC:EE:29:44:8A:51:C7:5B:13:51:D9:1D:A1:24"
+   ]
+  }
+ }
+]

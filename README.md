@@ -7,29 +7,44 @@ verse from the Quran (Arabic, Bangla and English) and a picture quiz.
 - Website: **https://stem.madanischool.com** (school's Hostinger VPS)
 - Android app: **https://stem.madanischool.com/madani-stem-lab.apk**
 
-## What's inside (`web/`)
+## How the repo is laid out
+| Folder | What it is |
+|---|---|
+| `app/` | **Source of the 3D apps** — Vite + TypeScript project. `src/engine/` is the shared 3D engine, info cards (`info.ts`, typed) and camera helpers; `src/apps/` has one file per app; `shell.html` + `scripts/apps.json` make each app's page. |
+| `site/` | Home page, films page, offline template (`sw.js`), and older pages kept as they are (`legacy/makers.html`, `legacy/coders.html`). |
+| `web/` | **The built website** (what the VPS serves). Don't edit it by hand — it is rebuilt by `tools/build.py`. Films live in `web/films/v/`. |
+| `tools/` | `build.py` (build everything), `check.py` (links and offline list), `tests/` (click through every lesson, solve every coding puzzle). |
+| `android/`, `deploy/` | Android app wrapper and VPS setup. |
+
+### The apps
 | Page | What it is |
 |---|---|
-| `index.html` | Home: choose class → choose a world. Stars earned are saved on the device. |
-| `apps/sky.html` | Sky Explorer — solar system, day & night with salah times, Moon phases & Hijri months, stars |
-| `apps/geo.html` | World Explorer — continents & oceans (qibla), landforms, rivers of Bangladesh, six seasons |
+| `apps/sky.html` | Sky Explorer — moving solar system (easy view, real sizes, real distances, Sun- or Earth-centred), day & night with salah times, Moon phases & Hijri months, stars |
+| `apps/geo.html` | World Explorer — continents & oceans (qibla), latitude & longitude, time zones, how land is made, landforms, a river's journey, six seasons |
+| `apps/cosmos.html` | Cosmos — Milky Way, star birth, life of a star, black holes, inside the Sun, the Moon's one face, rockets & orbits |
+| `apps/life.html` | Life Lab — seed to tree, parts of a plant, how leaves make food, life cycles, Sundarbans food chain |
 | `apps/stars.html` | Star Map — real night sky over Bangladesh, Orion, Pole Star, Sirius, Arabic star names |
 | `apps/force.html` | Force Lab — push & pull, falling on Earth & Moon, friction, seesaw, float or sink |
+| `apps/code.html` | Little Coders 3D — guide Bindu with code blocks, 13 puzzles + free play |
 | `apps/makers.html` | Little Makers — 325 hands-on projects with animations |
-| `apps/coders.html` | Little Coders — block coding with 12 puzzles |
 | `films/` | 9 short science films |
 
-Everything works **offline** after the first visit (`sw.js`), except the films.
-three.js and the fonts (Baloo Da 2, Amiri) are kept in `web/vendor` and `web/fonts`, so nothing loads from outside.
+Everything works **offline** after the first visit (`sw.js`), except the films. three.js is bundled by Vite and the fonts
+(Baloo Da 2, Amiri) are in `app/public/fonts`, so nothing loads from outside.
 
 ## Change something
-Plain HTML/JS, no build step. Edit a file in `web/`, then run the check and push:
-
+Needs Node 22 and Python 3.
 ```
+cd app && npm ci            # first time only
+npm run check               # type check (TypeScript) + lint (catches missing or doubled names)
+npm run dev                 # live preview at http://localhost:5173/apps/geo.html
+cd .. && python3 tools/build.py   # builds everything into web/ and writes the offline list
 python3 tools/check.py      # every link, picture and offline file exists
-git push                    # the VPS takes the new version within 5 minutes
+python3 tools/tests/smoke.py      # opens every lesson step, reports any page error (needs Playwright)
+git add -A && git commit -m "…" && git push   # the VPS takes the new version within 5 minutes
 ```
-When files are added or removed, update the list in `web/sw.js` (the check tells you).
+New code can be written in TypeScript (`.ts`) straight away; the older app files are JavaScript and are checked by
+the linter, and can be moved to TypeScript one by one.
 
 ## Rules for content
 - Every ayah card is checked by the Head of Islamic Affairs before release.

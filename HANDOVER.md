@@ -23,12 +23,12 @@ Last updated: 19 December 2026. Live at https://stem.madanischool.com (Docker Ma
 - Bump `appVersionCode` in `android/app/build.gradle` for every new APK.
 
 ## Where the pieces came from
-- 3D apps were first made as Claude artifacts (Sky Explorer, World Explorer, Star Map, Force Lab) on a shared
-  engine; `apps/*.html` are those pages with three.js and fonts switched to the local copies.
+- 3D apps were first made as Claude artifacts on a shared engine. Since 20 Dec 2026 their source lives in `app/`
+  (Vite + TypeScript); `web/apps/*.html` are built from it by `tools/build.py`.
 - Little Makers, Little Coders and the films are the latest versions of their artifacts.
   The water-cycle film is not included yet (too large to copy across); add it to `web/films/v/` and the list in `films/index.html`.
 
 ## Next (see the plan in the school's Claude project: `claude/madani-stem-lab-plan.md`)
 1. Brighter colour system per subject across all modules; real planet textures; 3D props as small `.glb` files.
-2. New modules: Life Lab, My Body, Water & Weather, Light & Sound, Shapes & Patterns, Matter, Builders, Muslim Scientists.
+2. New modules (Life Lab done 20 Dec 2026): My Body, Water & Weather, Light & Sound, Shapes & Patterns, Matter, Builders, Muslim Scientists.
 3. Teacher projector mode, printable lesson plans, class quiz summary.

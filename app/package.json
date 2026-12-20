@@ -1,0 +1,23 @@
+{
+  "name": "madani-stem-lab-app",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "pages": "node scripts/pages.mjs",
+    "check": "tsc --noEmit && eslint src",
+    "build": "npm run pages && npm run check && vite build",
+    "dev": "npm run pages && vite"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.170.0",
+    "acorn": "^8.19.2",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0",
+    "typescript": "5.7",
+    "vite": "^6.4.6"
+  }
+}
